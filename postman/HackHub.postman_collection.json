@@ -3,7 +3,8 @@
     "_postman_id": "0971bd35-f3e7-407b-a4d6-63d9738cdf20",
     "name": "HackHub",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "45450367"
+    "_exporter_id": "45450367",
+    "description": "Prima di iniziare copia nelle variabili della collection gli identificativi stampati in console all'avvio (idOrganizzatore, idGiudice, idMentore, idMentore2, idUtente1, idUtente2). idHackathon, idTeam e idInvito si impostano da soli.\n\nOrdine per provare tutto il ciclo di vita: 1, 2, 7, 8, 3, 4 (409), 5, 4 (201), 14, 5, 6, 13, 15, 12, 9. Registrati e Accedi (10, 11) sono indipendenti."
   },
   "item": [
     {
@@ -11,15 +12,6 @@
       "request": {
         "method": "POST",
         "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"nome\": \"AI Challenge 2026\",\r\n  \"regolamento\": \"Regolamento ufficiale v1\",\r\n  \"scadenzaIscrizioni\": \"2026-09-05\",\r\n  \"dataInizio\": \"2026-09-10\",\r\n  \"dataFine\": \"2026-09-12\",\r\n  \"luogo\": \"Camerino\",\r\n  \"premio\": 1000,\r\n  \"dimensioneMaxTeam\": 4,\r\n  \"idOrganizzatore\": \"6f093751-0f82-4354-bc5f-354265dbf171\",\r\n  \"idGiudice\": \"09788c73-d4cb-40c4-baae-410fdfc88143\",\r\n  \"idMentori\": [\"e8c4bb70-2a8c-4753-ac30-b4c8ef678ebd\"]\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "url": {
           "raw": "http://localhost:8080/api/hackathons",
           "protocol": "http",
@@ -31,24 +23,38 @@
             "api",
             "hackathons"
           ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "2 - Crea Team",
-      "request": {
-        "method": "POST",
-        "header": [],
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nome\": \"I Byte Perduti\",\n  \"idCreatore\": \"{{idUtente1}}\"\n}",
+          "raw": "{\n  \"nome\": \"AI Challenge 2027\",\n  \"regolamento\": \"Regolamento ufficiale v1\",\n  \"scadenzaIscrizioni\": \"2027-06-05\",\n  \"dataInizio\": \"2027-06-10\",\n  \"dataFine\": \"2027-06-12\",\n  \"luogo\": \"Camerino\",\n  \"premio\": 1000,\n  \"dimensioneMaxTeam\": 4,\n  \"idOrganizzatore\": \"{{idOrganizzatore}}\",\n  \"idGiudice\": \"{{idGiudice}}\",\n  \"idMentori\": [\n    \"{{idMentore}}\"\n  ]\n}",
           "options": {
             "raw": {
               "language": "json"
             }
           }
         },
+        "description": "Salva in automatico idHackathon."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201 || pm.response.code === 200) {",
+              "    pm.collectionVariables.set(\"idHackathon\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Crea Team",
+      "request": {
+        "method": "POST",
+        "header": [],
         "url": {
           "raw": "http://localhost:8080/api/team",
           "protocol": "http",
@@ -60,7 +66,17 @@
             "api",
             "team"
           ]
-        }
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"I Byte Perduti\",\n  \"idCreatore\": \"{{idUtente1}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Salva in automatico idTeam."
       },
       "response": [],
       "event": [
@@ -83,7 +99,7 @@
         "method": "POST",
         "header": [],
         "url": {
-          "raw": "http://localhost:8080/api/hackathons/848984fe-ea7a-4726-a44a-b89a338fb228/team/4e774eb9-f305-4c8c-ac55-ba644ae3c6b5",
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/team/{{idTeam}}",
           "protocol": "http",
           "host": [
             "localhost"
@@ -92,30 +108,21 @@
           "path": [
             "api",
             "hackathons",
-            "848984fe-ea7a-4726-a44a-b89a338fb228",
+            "{{idHackathon}}",
             "team",
-            "4e774eb9-f305-4c8c-ac55-ba644ae3c6b5"
+            "{{idTeam}}"
           ]
         }
       },
       "response": []
     },
     {
-      "name": "4 - Sottomissione fuori fase",
+      "name": "4 - Invia sottomissione",
       "request": {
         "method": "POST",
         "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"idTeam\": \"4e774eb9-f305-4c8c-ac55-ba644ae3c6b5\",\r\n  \"titolo\": \"Prova anticipata\",\r\n  \"contenuto\": \"Test\"\r\n}\r\n",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "url": {
-          "raw": "http://localhost:8080/api/hackathons/848984fe-ea7a-4726-a44a-b89a338fb228/sottomissioni",
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/sottomissioni",
           "protocol": "http",
           "host": [
             "localhost"
@@ -124,10 +131,20 @@
           "path": [
             "api",
             "hackathons",
-            "848984fe-ea7a-4726-a44a-b89a338fb228",
+            "{{idHackathon}}",
             "sottomissioni"
           ]
-        }
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idTeam\": \"{{idTeam}}\",\n  \"titolo\": \"Assistente per lo studio\",\n  \"contenuto\": \"https://github.com/esempio/progetto\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Prima di Avanza fase risponde 409 (hackathon in iscrizione); dopo il primo Avanza fase risponde 201."
       },
       "response": []
     },
@@ -137,7 +154,7 @@
         "method": "POST",
         "header": [],
         "url": {
-          "raw": "http://localhost:8080/api/hackathons/848984fe-ea7a-4726-a44a-b89a338fb228/avanza",
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/avanza",
           "protocol": "http",
           "host": [
             "localhost"
@@ -146,10 +163,20 @@
           "path": [
             "api",
             "hackathons",
-            "848984fe-ea7a-4726-a44a-b89a338fb228",
+            "{{idHackathon}}",
             "avanza"
           ]
-        }
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idOrganizzatore\": \"{{idOrganizzatore}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Solo l'organizzatore dell'hackathon. IN_ISCRIZIONE -> IN_CORSO -> IN_VALUTAZIONE; da IN_VALUTAZIONE risponde 409."
       },
       "response": []
     },
@@ -158,17 +185,8 @@
       "request": {
         "method": "POST",
         "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"idTeam\": \"4e774eb9-f305-4c8c-ac55-ba644ae3c6b5\",\r\n  \"idGiudice\": \"09788c73-d4cb-40c4-baae-410fdfc88143\",\r\n  \"giudizio\": \"Progetto ben strutturato e funzionante\",\r\n  \"punteggio\": 9\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "url": {
-          "raw": "http://localhost:8080/api/hackathons/848984fe-ea7a-4726-a44a-b89a338fb228/valutazioni",
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/valutazioni",
           "protocol": "http",
           "host": [
             "localhost"
@@ -177,10 +195,20 @@
           "path": [
             "api",
             "hackathons",
-            "848984fe-ea7a-4726-a44a-b89a338fb228",
+            "{{idHackathon}}",
             "valutazioni"
           ]
-        }
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idTeam\": \"{{idTeam}}\",\n  \"idGiudice\": \"{{idGiudice}}\",\n  \"giudizio\": \"Progetto ben strutturato e funzionante\",\n  \"punteggio\": 9\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Solo con l'hackathon IN_VALUTAZIONE."
       },
       "response": []
     },
@@ -278,9 +306,205 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "10 - Registrati",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/account/registrazione",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "account",
+            "registrazione"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Chiara Rosa\",\n  \"email\": \"chiara@studenti.unicam.it\",\n  \"password\": \"password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Ripetuta con la stessa email risponde 400."
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Accedi",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/account/accesso",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "account",
+            "accesso"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"anna@unicam.it\",\n  \"password\": \"password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Restituisce id e tipo dell'account (UTENTE, ORGANIZZATORE, GIUDICE, MENTORE). Password errata: 400."
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Visualizza dettagli hackathon",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "hackathons",
+            "{{idHackathon}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "13 - Aggiungi mentore",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/mentori",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "hackathons",
+            "{{idHackathon}}",
+            "mentori"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idOrganizzatore\": \"{{idOrganizzatore}}\",\n  \"idMentore\": \"{{idMentore2}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Ripetuta con lo stesso mentore risponde 400; a hackathon concluso risponde 409."
+      },
+      "response": []
+    },
+    {
+      "name": "14 - Visualizza sottomissioni",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/sottomissioni?idMembroStaff={{idGiudice}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "hackathons",
+            "{{idHackathon}}",
+            "sottomissioni"
+          ],
+          "query": [
+            {
+              "key": "idMembroStaff",
+              "value": "{{idGiudice}}"
+            }
+          ]
+        },
+        "description": "Le vede solo lo staff assegnato all'hackathon (organizzatore, giudice, mentori). Con idMentore2 prima di 13 risponde 400."
+      },
+      "response": []
+    },
+    {
+      "name": "15 - Proclama vincitore",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/vincitore",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "hackathons",
+            "{{idHackathon}}",
+            "vincitore"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idOrganizzatore\": \"{{idOrganizzatore}}\",\n  \"idTeam\": \"{{idTeam}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Solo IN_VALUTAZIONE con tutte le sottomissioni valutate. Eroga il premio tramite il sistema di pagamento e porta l'hackathon in CONCLUSO."
+      },
+      "response": []
     }
   ],
   "variable": [
+    {
+      "key": "idOrganizzatore",
+      "value": "",
+      "description": "UUID di 'Organizzatore' (Anna) stampato in console all'avvio"
+    },
+    {
+      "key": "idGiudice",
+      "value": "",
+      "description": "UUID di 'Giudice' (Marco) stampato in console all'avvio"
+    },
+    {
+      "key": "idMentore",
+      "value": "",
+      "description": "UUID di 'Mentore' (Sara) stampato in console all'avvio"
+    },
+    {
+      "key": "idMentore2",
+      "value": "",
+      "description": "UUID di 'Mentore 2' (Elena) stampato in console all'avvio"
+    },
     {
       "key": "idUtente1",
       "value": "",
@@ -290,6 +514,11 @@
       "key": "idUtente2",
       "value": "",
       "description": "UUID di 'Utente 2' (Giulia) stampato in console all'avvio"
+    },
+    {
+      "key": "idHackathon",
+      "value": "",
+      "description": "Impostato in automatico da '1 - Crea hackathon'"
     },
     {
       "key": "idTeam",
