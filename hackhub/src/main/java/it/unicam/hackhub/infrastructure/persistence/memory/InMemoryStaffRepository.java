@@ -5,6 +5,7 @@ import it.unicam.hackhub.domain.staff.MembroStaff;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Adapter di persistenza in memoria per i membri dello staff. */
@@ -24,7 +25,17 @@ public class InMemoryStaffRepository
         }
         return ids.stream()
                 .map(this::trovaPerId)
-                .flatMap(java.util.Optional::stream)
+                .flatMap(Optional::stream)
                 .toList();
+    }
+
+    @Override
+    public Optional<MembroStaff> trovaPerEmail(String email) {
+        if (email == null) {
+            return Optional.empty();
+        }
+        return contenuto().stream()
+                .filter(m -> m.getEmail().equalsIgnoreCase(email))
+                .findFirst();
     }
 }

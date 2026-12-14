@@ -21,6 +21,15 @@ public abstract class Account {
         this.nome = nome;
     }
 
+    /**
+     * Verifica che la password indicata corrisponda a quella dell'account.
+     * E' l'account a conoscere le proprie credenziali, quindi e' lui a
+     * confrontarle (Information Expert): il service non legge la password.
+     */
+    public boolean verificaPassword(String password) {
+        return this.password.equals(password);
+    }
+
     public UUID getId() { return id; }
     public String getEmail() { return email; }
     public String getPassword() { return password; }

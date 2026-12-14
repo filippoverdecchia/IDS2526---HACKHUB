@@ -1,5 +1,6 @@
 package it.unicam.hackhub.infrastructure.config;
 
+import it.unicam.hackhub.application.account.AccountService;
 import it.unicam.hackhub.application.hackathon.HackathonService;
 import it.unicam.hackhub.application.invito.InvitoService;
 import it.unicam.hackhub.application.port.HackathonRepository;
@@ -52,5 +53,11 @@ public class ConfigurazioneApplicativa {
                                        TeamRepository teamRepository,
                                        UtenteRepository utenteRepository) {
         return new InvitoService(invitoRepository, teamRepository, utenteRepository);
+    }
+
+    @Bean
+    public AccountService accountService(UtenteRepository utenteRepository,
+                                         StaffRepository staffRepository) {
+        return new AccountService(utenteRepository, staffRepository);
     }
 }

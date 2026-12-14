@@ -16,4 +16,7 @@ public interface StaffRepository {
     List<MembroStaff> trovaPerIds(List<UUID> ids);
 
     List<MembroStaff> trovaTutti();
+
+    /** Cerca un membro dello staff per email, senza distinguere maiuscole e minuscole. */
+    Optional<MembroStaff> trovaPerEmail(String email);
 }

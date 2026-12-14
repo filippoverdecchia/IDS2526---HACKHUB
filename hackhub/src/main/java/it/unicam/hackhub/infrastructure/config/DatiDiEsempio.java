@@ -13,9 +13,10 @@ import org.springframework.stereotype.Component;
  * Popola la persistenza in memoria con alcuni account all'avvio e ne stampa
  * gli identificativi in console.
  *
- * Serve a poter provare subito gli endpoint: la registrazione degli account
- * appartiene a un'iterazione successiva, quindi senza questi dati non
- * esisterebbe alcun organizzatore da indicare nella creazione di un hackathon.
+ * Serve a poter provare subito gli endpoint. Gli utenti possono anche
+ * registrarsi da soli, ma i membri dello staff no: la registrazione e'
+ * riservata ai visitatori, quindi senza questi dati non esisterebbe alcun
+ * organizzatore da indicare nella creazione di un hackathon.
  */
 @Component
 public class DatiDiEsempio implements CommandLineRunner {
