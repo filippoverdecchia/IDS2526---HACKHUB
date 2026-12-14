@@ -10,10 +10,12 @@ import it.unicam.hackhub.domain.staff.Giudice;
 import it.unicam.hackhub.domain.staff.MembroStaff;
 import it.unicam.hackhub.domain.team.Team;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
- * Logica dei casi d'uso "Invia sottomissione" e "Valuta sottomissione".
+ * Logica dei casi d'uso "Invia sottomissione", "Valuta sottomissione" e
+ * "Visualizza sottomissioni".
  *
  * Come per l'iscrizione dei team, il service non verifica in quale fase si
  * trovi l'hackathon: si limita a caricare le entita' coinvolte e a chiamare
@@ -70,6 +72,26 @@ public class SottomissioneService {
         hackathonRepository.salva(hackathon);
 
         return valutazione;
+    }
+
+    /**
+     * Restituisce le sottomissioni di un hackathon a un membro dello staff
+     * assegnato all'evento (organizzatore, giudice o mentore).
+     *
+     * @throws IllegalArgumentException se l'hackathon o il membro non esistono
+     *                                  o se il membro non e' assegnato all'hackathon
+     */
+    public List<Sottomissione> trovaPerHackathon(UUID idHackathon, UUID idMembroStaff) {
+        Hackathon hackathon = caricaHackathon(idHackathon);
+        MembroStaff membro = staffRepository.trovaPerId(idMembroStaff)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Membro dello staff non trovato: " + idMembroStaff));
+
+        if (!hackathon.isAssegnato(membro)) {
+            throw new IllegalArgumentException(
+                    "Il membro dello staff non e' assegnato a questo hackathon");
+        }
+        return hackathon.getSottomissioni();
     }
 
     // ===== metodi di supporto =====

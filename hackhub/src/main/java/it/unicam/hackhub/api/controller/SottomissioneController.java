@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -41,6 +42,19 @@ public class SottomissioneController {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(SottomissioneResponse.da(inviata));
+    }
+
+    /**
+     * Caso d'uso "Visualizza sottomissioni".
+     * Chi chiede si identifica con il parametro idMembroStaff, perche' la
+     * piattaforma non gestisce sessioni (vedi il caso d'uso "Accedi").
+     */
+    @GetMapping("/sottomissioni")
+    public List<SottomissioneResponse> elenco(@PathVariable UUID idHackathon,
+                                              @RequestParam UUID idMembroStaff) {
+        return sottomissioneService.trovaPerHackathon(idHackathon, idMembroStaff).stream()
+                .map(SottomissioneResponse::da)
+                .toList();
     }
 
     /** Caso d'uso "Valuta sottomissione". */

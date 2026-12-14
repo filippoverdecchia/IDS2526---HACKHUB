@@ -3,6 +3,7 @@ package it.unicam.hackhub.domain.hackathon;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
 import it.unicam.hackhub.domain.staff.Giudice;
+import it.unicam.hackhub.domain.staff.MembroStaff;
 import it.unicam.hackhub.domain.staff.Mentore;
 import it.unicam.hackhub.domain.staff.Organizzatore;
 import it.unicam.hackhub.domain.team.Team;
@@ -154,6 +155,25 @@ public class Hackathon {
     /** Sottomissione inviata da un team, vuota se il team non ha ancora sottomesso. */
     public Optional<Sottomissione> sottomissioneDi(Team team) {
         return Optional.ofNullable(sottomissioniPerTeam.get(team.getId()));
+    }
+
+    /**
+     * Verifica se un membro dello staff e' assegnato a questo hackathon:
+     * come organizzatore, come giudice o come uno dei mentori.
+     */
+    public boolean isAssegnato(MembroStaff membro) {
+        if (membro == null) {
+            return false;
+        }
+        UUID id = membro.getId();
+        return organizzatore.getId().equals(id)
+                || giudice.getId().equals(id)
+                || mentori.stream().anyMatch(m -> m.getId().equals(id));
+    }
+
+    /** Sottomissioni ricevute, una per ogni team che ha inviato il proprio elaborato. */
+    public List<Sottomissione> getSottomissioni() {
+        return List.copyOf(sottomissioniPerTeam.values());
     }
 
     public int numeroTeamIscritti() {
