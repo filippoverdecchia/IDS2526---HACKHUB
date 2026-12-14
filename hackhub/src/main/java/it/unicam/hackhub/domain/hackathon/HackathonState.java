@@ -2,6 +2,7 @@ package it.unicam.hackhub.domain.hackathon;
 
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
+import it.unicam.hackhub.domain.staff.Mentore;
 import it.unicam.hackhub.domain.team.Team;
 
 /**
@@ -16,6 +17,8 @@ import it.unicam.hackhub.domain.team.Team;
  *   IN_CORSO       -> aggiungiSottomissione
  *   IN_VALUTAZIONE -> valutaSottomissione
  *   CONCLUSO       -> nessuna
+ *
+ * Fa eccezione aggiungiMentore, consentita in tutte le fasi tranne CONCLUSO.
  */
 public interface HackathonState {
 
@@ -30,6 +33,9 @@ public interface HackathonState {
 
     /** Assegna una valutazione alla sottomissione di un team. Consentito solo in valutazione. */
     void valutaSottomissione(Team team, Valutazione valutazione);
+
+    /** Aggiunge un mentore all'hackathon. Consentito finche' l'hackathon non e' concluso. */
+    void aggiungiMentore(Mentore mentore);
 
     /** Tipo enumerato corrispondente a questo stato. */
     HackathonStateType tipo();

@@ -20,11 +20,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Verifica il caso d'uso "Crea hackathon", in particolare il caricamento
- * dello staff: i mentori devono esistere, essere distinti e avere il ruolo
- * giusto.
+ * Verifica i casi d'uso del service degli hackathon: la creazione, con il
+ * caricamento dello staff, l'aggiunta di un mentore e l'avanzamento di fase.
  */
-@DisplayName("Crea hackathon")
+@DisplayName("Service degli hackathon")
 class HackathonServiceTest {
 
     private HackathonService hackathonService;
@@ -88,5 +87,46 @@ class HackathonServiceTest {
     void ruoloSbagliato() {
         assertThrows(IllegalArgumentException.class,
                 () -> hackathonService.crea(dati(List.of(giudice.getId()))));
+    }
+
+    @Test
+    @DisplayName("l'organizzatore aggiunge un mentore esistente")
+    void aggiungeMentore() {
+        Hackathon creato = hackathonService.crea(dati(List.of(mentore.getId())));
+
+        Hackathon aggiornato = hackathonService.aggiungiMentore(
+                creato.getId(), organizzatore.getId(), secondoMentore.getId());
+
+        assertEquals(2, aggiornato.getMentori().size());
+    }
+
+    @Test
+    @DisplayName("non si puo' aggiungere come mentore un membro con un altro ruolo")
+    void aggiungeMentoreConRuoloSbagliato() {
+        Hackathon creato = hackathonService.crea(dati(List.of(mentore.getId())));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> hackathonService.aggiungiMentore(
+                        creato.getId(), organizzatore.getId(), giudice.getId()));
+    }
+
+    @Test
+    @DisplayName("l'organizzatore fa avanzare l'hackathon alla fase successiva")
+    void avanzaFase() {
+        Hackathon creato = hackathonService.crea(dati(List.of(mentore.getId())));
+
+        Hackathon aggiornato = hackathonService.avanzaFase(creato.getId(), organizzatore.getId());
+
+        assertEquals(HackathonStateType.IN_CORSO, aggiornato.tipoStato());
+    }
+
+    @Test
+    @DisplayName("chi non e' l'organizzatore non puo' far avanzare l'hackathon")
+    void avanzaFaseNonOrganizzatore() {
+        Hackathon creato = hackathonService.crea(dati(List.of(mentore.getId())));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> hackathonService.avanzaFase(creato.getId(), giudice.getId()));
+        assertEquals(HackathonStateType.IN_ISCRIZIONE, creato.tipoStato());
     }
 }

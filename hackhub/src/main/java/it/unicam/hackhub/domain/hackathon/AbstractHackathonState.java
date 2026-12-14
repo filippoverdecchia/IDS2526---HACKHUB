@@ -2,6 +2,7 @@ package it.unicam.hackhub.domain.hackathon;
 
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
+import it.unicam.hackhub.domain.staff.Mentore;
 import it.unicam.hackhub.domain.team.Team;
 
 /**
@@ -15,6 +16,8 @@ import it.unicam.hackhub.domain.team.Team;
  * 2) OGNI OPERAZIONE E' VIETATA PER DEFAULT: uno stato concreto fa override
  *    solo di cio' che consente. Lo stato finale non fa alcun override e
  *    blocca tutto senza una riga di codice in piu'.
+ *    Unica eccezione: aggiungiMentore e' consentita in quasi tutte le fasi,
+ *    quindi qui la si permette e lo stato finale la vieta.
  *
  * Il divieto e' segnalato con IllegalStateException perche' i dati passati
  * sono corretti: e' l'hackathon a trovarsi nella fase sbagliata. Il gestore
@@ -48,8 +51,14 @@ public abstract class AbstractHackathonState implements HackathonState {
         throw operazioneNonPermessa("valutare una sottomissione");
     }
 
+    /** Consentita per default: solo EndedState la vieta. */
+    @Override
+    public void aggiungiMentore(Mentore mentore) {
+        hackathon.associaMentore(mentore);
+    }
+
     /** Messaggio uniforme per tutte le operazioni vietate nella fase corrente. */
-    private IllegalStateException operazioneNonPermessa(String operazione) {
+    protected IllegalStateException operazioneNonPermessa(String operazione) {
         return new IllegalStateException(
                 "Non e' possibile " + operazione
                         + ": l'hackathon si trova nella fase " + tipo());

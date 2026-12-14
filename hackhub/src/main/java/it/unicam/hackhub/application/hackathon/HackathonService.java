@@ -18,7 +18,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Logica dei casi d'uso "Crea hackathon" e "Iscrivi team a hackathon".
+ * Logica dei casi d'uso "Crea hackathon", "Iscrivi team a hackathon",
+ * "Visualizza dettagli hackathon", "Aggiungi mentore" e "Avanza fase hackathon".
  *
  * Il service verifica la coerenza dei dati in ingresso e l'esistenza dei
  * membri dello staff, poi delega al dominio. In particolare non decide se
@@ -83,10 +84,30 @@ public class HackathonService {
         return hackathonRepository.salva(hackathon);
     }
 
-    /** Fa avanzare l'hackathon alla fase successiva. */
-    public Hackathon avanzaFase(UUID idHackathon) {
+    /**
+     * Fa avanzare l'hackathon alla fase successiva. Solo l'organizzatore
+     * dell'hackathon puo' farlo; quali passaggi siano ammessi lo decide lo stato.
+     */
+    public Hackathon avanzaFase(UUID idHackathon, UUID idOrganizzatore) {
         Hackathon hackathon = caricaHackathon(idHackathon);
+        hackathon.verificaOrganizzatore(idOrganizzatore);
         hackathon.passaAlProssimoStato();
+        return hackathonRepository.salva(hackathon);
+    }
+
+    /**
+     * Aggiunge un mentore a un hackathon.
+     *
+     * @throws IllegalArgumentException se il mentore non esiste o ha un altro ruolo,
+     *                                  se chi chiede non e' l'organizzatore
+     *                                  o se il mentore e' gia' assegnato
+     * @throws IllegalStateException    se l'hackathon e' concluso
+     */
+    public Hackathon aggiungiMentore(UUID idHackathon, UUID idOrganizzatore, UUID idMentore) {
+        Hackathon hackathon = caricaHackathon(idHackathon);
+        Mentore mentore = caricaConRuolo(idMentore, Mentore.class, "Mentore");
+
+        hackathon.aggiungiMentore(idOrganizzatore, mentore);
         return hackathonRepository.salva(hackathon);
     }
 

@@ -1,5 +1,7 @@
 package it.unicam.hackhub.api.controller;
 
+import it.unicam.hackhub.api.dto.AggiungiMentoreRequest;
+import it.unicam.hackhub.api.dto.AvanzaFaseRequest;
 import it.unicam.hackhub.api.dto.CreaHackathonRequest;
 import it.unicam.hackhub.api.dto.HackathonResponse;
 import it.unicam.hackhub.application.hackathon.DatiHackathon;
@@ -55,7 +57,7 @@ public class HackathonController {
                 .toList();
     }
 
-    /** Dettagli di un singolo hackathon. */
+    /** Caso d'uso "Visualizza dettagli hackathon". */
     @GetMapping("/{id}")
     public HackathonResponse dettagli(@PathVariable UUID id) {
         return HackathonResponse.da(hackathonService.trovaPerId(id));
@@ -67,13 +69,18 @@ public class HackathonController {
         return HackathonResponse.da(hackathonService.iscriviTeam(id, idTeam));
     }
 
-    /**
-     * Fa avanzare l'hackathon alla fase successiva.
-     * Non e' un caso d'uso del documento dei requisiti, ma serve a rendere
-     * osservabile la macchina a stati e a poter provare gli altri endpoint.
-     */
+    /** Caso d'uso "Avanza fase hackathon". */
     @PostMapping("/{id}/avanza")
-    public HackathonResponse avanzaFase(@PathVariable UUID id) {
-        return HackathonResponse.da(hackathonService.avanzaFase(id));
+    public HackathonResponse avanzaFase(@PathVariable UUID id,
+                                        @Valid @RequestBody AvanzaFaseRequest richiesta) {
+        return HackathonResponse.da(hackathonService.avanzaFase(id, richiesta.idOrganizzatore()));
+    }
+
+    /** Caso d'uso "Aggiungi mentore". */
+    @PostMapping("/{id}/mentori")
+    public HackathonResponse aggiungiMentore(@PathVariable UUID id,
+                                             @Valid @RequestBody AggiungiMentoreRequest richiesta) {
+        return HackathonResponse.da(hackathonService.aggiungiMentore(
+                id, richiesta.idOrganizzatore(), richiesta.idMentore()));
     }
 }

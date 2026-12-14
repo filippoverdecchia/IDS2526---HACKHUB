@@ -37,10 +37,13 @@ public class DatiDiEsempio implements CommandLineRunner {
                 new Giudice("marco@unicam.it", "password", "Marco Bianchi");
         Mentore mentore =
                 new Mentore("sara@unicam.it", "password", "Sara Verdi");
+        Mentore secondoMentore =
+                new Mentore("elena@unicam.it", "password", "Elena Gialli");
 
         staffRepository.salva(organizzatore);
         staffRepository.salva(giudice);
         staffRepository.salva(mentore);
+        staffRepository.salva(secondoMentore);
 
         Utente primoUtente = new Utente("luca@studenti.unicam.it", "password", "Luca Neri");
         Utente secondoUtente = new Utente("giulia@studenti.unicam.it", "password", "Giulia Blu");
@@ -56,6 +59,7 @@ public class DatiDiEsempio implements CommandLineRunner {
         System.out.println("Organizzatore : " + organizzatore.getId());
         System.out.println("Giudice       : " + giudice.getId());
         System.out.println("Mentore       : " + mentore.getId());
+        System.out.println("Mentore 2     : " + secondoMentore.getId());
         System.out.println("Utente 1      : " + primoUtente.getId());
         System.out.println("Utente 2      : " + secondoUtente.getId());
         System.out.println("Utente 3      : " + terzoUtente.getId());

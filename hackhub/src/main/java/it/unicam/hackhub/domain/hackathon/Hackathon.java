@@ -54,7 +54,7 @@ public class Hackathon {
         this.dimensioneMaxTeam = dimensioneMaxTeam;
         this.organizzatore = organizzatore;
         this.giudice = giudice;
-        this.mentori = List.copyOf(mentori);
+        this.mentori = new ArrayList<>(mentori);
         // ogni hackathon nasce in iscrizione; lo stato lo costruisce la factory
         this.stato = HackathonStateFactory.crea(HackathonStateType.IN_ISCRIZIONE, this);
     }
@@ -81,11 +81,48 @@ public class Hackathon {
         return stato.tipo();
     }
 
+    /**
+     * Aggiunge un mentore allo staff dell'hackathon. Solo l'organizzatore
+     * dell'evento puo' farlo; la fase in cui e' ammesso la decide lo stato.
+     */
+    public void aggiungiMentore(UUID idOrganizzatore, Mentore mentore) {
+        verificaOrganizzatore(idOrganizzatore);
+        stato.aggiungiMentore(mentore);
+    }
+
+    /**
+     * Verifica che l'identificativo indicato sia quello dell'organizzatore
+     * di questo hackathon. E' l'hackathon a conoscere il proprio
+     * organizzatore, quindi e' lui a fare il controllo (Information Expert).
+     *
+     * @throws IllegalArgumentException se non e' l'organizzatore dell'hackathon
+     */
+    public void verificaOrganizzatore(UUID idOrganizzatore) {
+        if (!organizzatore.getId().equals(idOrganizzatore)) {
+            throw new IllegalArgumentException(
+                    "Solo l'organizzatore dell'hackathon puo' eseguire questa operazione");
+        }
+    }
+
     // ===== operazioni riservate agli oggetti-stato (package-private) =====
 
     /** Cambio di fase: nessuna classe fuori dal package puo' forzare lo stato. */
     void cambiaStato(HackathonState nuovoStato) {
         this.stato = nuovoStato;
+    }
+
+    /** Registra un nuovo mentore. Richiamato dagli stati che consentono l'aggiunta. */
+    void associaMentore(Mentore mentore) {
+        if (mentore == null) {
+            throw new IllegalArgumentException("Il mentore da aggiungere non puo' essere nullo");
+        }
+        boolean giaAssegnato = mentori.stream()
+                .anyMatch(m -> m.getId().equals(mentore.getId()));
+        if (giaAssegnato) {
+            throw new IllegalArgumentException(
+                    "Il mentore " + mentore.getNome() + " e' gia' assegnato a questo hackathon");
+        }
+        mentori.add(mentore);
     }
 
     /** Registra un team fra gli iscritti. Richiamato da SubscriptionState. */
@@ -136,7 +173,7 @@ public class Hackathon {
     public int getDimensioneMaxTeam() { return dimensioneMaxTeam; }
     public Organizzatore getOrganizzatore() { return organizzatore; }
     public Giudice getGiudice() { return giudice; }
-    public List<Mentore> getMentori() { return mentori; }
+    public List<Mentore> getMentori() { return Collections.unmodifiableList(mentori); }
 
     public List<Team> getTeamIscritti() {
         return Collections.unmodifiableList(teamIscritti);
