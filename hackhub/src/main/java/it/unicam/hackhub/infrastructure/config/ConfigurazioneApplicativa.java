@@ -5,11 +5,14 @@ import it.unicam.hackhub.application.hackathon.HackathonService;
 import it.unicam.hackhub.application.invito.InvitoService;
 import it.unicam.hackhub.application.port.HackathonRepository;
 import it.unicam.hackhub.application.port.InvitoRepository;
+import it.unicam.hackhub.application.port.SistemaPagamento;
 import it.unicam.hackhub.application.port.StaffRepository;
 import it.unicam.hackhub.application.port.TeamRepository;
 import it.unicam.hackhub.application.port.UtenteRepository;
 import it.unicam.hackhub.application.sottomissione.SottomissioneService;
 import it.unicam.hackhub.application.team.TeamService;
+import it.unicam.hackhub.infrastructure.pagamento.ServizioPagamentoEsterno;
+import it.unicam.hackhub.infrastructure.pagamento.SistemaPagamentoAdapter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -27,6 +30,18 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class ConfigurazioneApplicativa {
+
+    /** Il servizio esterno simulato: e' di terze parti, quindi non ha annotazioni Spring. */
+    @Bean
+    public ServizioPagamentoEsterno servizioPagamentoEsterno() {
+        return new ServizioPagamentoEsterno();
+    }
+
+    /** La porta SistemaPagamento e' soddisfatta dall'adapter verso il servizio esterno. */
+    @Bean
+    public SistemaPagamento sistemaPagamento(ServizioPagamentoEsterno servizioPagamentoEsterno) {
+        return new SistemaPagamentoAdapter(servizioPagamentoEsterno);
+    }
 
     @Bean
     public TeamService teamService(TeamRepository teamRepository,

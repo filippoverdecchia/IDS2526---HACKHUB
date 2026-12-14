@@ -1,5 +1,6 @@
 package it.unicam.hackhub.api.error;
 
+import it.unicam.hackhub.application.port.PagamentoNonRiuscitoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -24,6 +25,7 @@ import java.util.stream.Collectors;
  * Corrispondenza fra eccezioni e codici:
  *   IllegalArgumentException -> 400, i dati forniti non sono validi
  *   IllegalStateException    -> 409, l'operazione non e' ammessa nella fase corrente
+ *   PagamentoNonRiuscitoException -> 502, il sistema di pagamento esterno ha fallito
  *   errori di formato della richiesta (validazione, JSON, parametri) -> 400
  */
 @RestControllerAdvice
@@ -39,6 +41,12 @@ public class GestoreErroriGlobale {
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>> operazioneNonAmmessa(IllegalStateException eccezione) {
         return risposta(HttpStatus.CONFLICT, eccezione.getMessage());
+    }
+
+    /** Il sistema di pagamento esterno non ha eseguito il pagamento. */
+    @ExceptionHandler(PagamentoNonRiuscitoException.class)
+    public ResponseEntity<Map<String, Object>> pagamentoNonRiuscito(PagamentoNonRiuscitoException eccezione) {
+        return risposta(HttpStatus.BAD_GATEWAY, eccezione.getMessage());
     }
 
     /** Violazione dei vincoli di formato dichiarati sui DTO di richiesta. */
