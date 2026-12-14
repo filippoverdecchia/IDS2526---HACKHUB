@@ -64,16 +64,32 @@ class HackathonStateTest {
         }
 
         @Test
-        @DisplayName("le fasi si susseguono nell'ordine previsto")
-        void attraversaLeQuattroFasiInOrdine() {
+        @DisplayName("le fasi si susseguono nell'ordine previsto fino alla valutazione")
+        void attraversaLeFasiFinoAllaValutazione() {
             hackathon.passaAlProssimoStato();
             assertEquals(HackathonStateType.IN_CORSO, hackathon.tipoStato());
 
             hackathon.passaAlProssimoStato();
             assertEquals(HackathonStateType.IN_VALUTAZIONE, hackathon.tipoStato());
+        }
 
-            hackathon.passaAlProssimoStato();
+        @Test
+        @DisplayName("dalla valutazione non si avanza: si conclude proclamando il vincitore")
+        void dallaValutazioneNonSiAvanza() {
+            portaAllaFase(HackathonStateType.IN_VALUTAZIONE);
+
+            assertThrows(IllegalStateException.class,
+                    () -> hackathon.passaAlProssimoStato());
+            assertEquals(HackathonStateType.IN_VALUTAZIONE, hackathon.tipoStato());
+        }
+
+        @Test
+        @DisplayName("la proclamazione del vincitore porta alla fase conclusa")
+        void proclamazioneConcludeLHackathon() {
+            portaAllaFase(HackathonStateType.CONCLUSO);
+
             assertEquals(HackathonStateType.CONCLUSO, hackathon.tipoStato());
+            assertEquals(team, hackathon.getVincitore().orElseThrow());
         }
 
         @Test
@@ -157,11 +173,30 @@ class HackathonStateTest {
 
     // ===== metodi di supporto =====
 
-    /** Fa avanzare l'hackathon fino alla fase indicata. */
+    /**
+     * Fa avanzare l'hackathon fino alla fase indicata. La fase conclusa si
+     * raggiunge solo proclamando un vincitore, quindi prima il team viene
+     * iscritto, invia la sottomissione e riceve la valutazione.
+     */
     private void portaAllaFase(HackathonStateType faseDesiderata) {
+        if (faseDesiderata == HackathonStateType.CONCLUSO) {
+            concludiConVincitore();
+            return;
+        }
         while (hackathon.tipoStato() != faseDesiderata) {
             hackathon.passaAlProssimoStato();
         }
+    }
+
+    private void concludiConVincitore() {
+        if (!hackathon.isTeamIscritto(team)) {
+            hackathon.iscriviTeam(team);
+        }
+        portaAllaFase(HackathonStateType.IN_CORSO);
+        hackathon.aggiungiSottomissione(team, unaSottomissione());
+        portaAllaFase(HackathonStateType.IN_VALUTAZIONE);
+        hackathon.valutaSottomissione(team, unaValutazione());
+        hackathon.proclamaVincitore(team);
     }
 
     private Sottomissione unaSottomissione() {

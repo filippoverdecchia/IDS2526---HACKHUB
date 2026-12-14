@@ -1,11 +1,15 @@
 package it.unicam.hackhub.domain.hackathon;
 
+import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
 import it.unicam.hackhub.domain.team.Team;
 
 /**
- * Fase di valutazione: il giudice esamina le sottomissioni ricevute.
- * Unica operazione consentita oltre alla transizione: valutaSottomissione.
+ * Fase di valutazione: il giudice esamina le sottomissioni ricevute e, quando
+ * sono tutte valutate, l'organizzatore proclama il vincitore.
+ *
+ * Da questa fase non si avanza con passaAlProssimoStato: l'hackathon si
+ * conclude solo con la proclamazione del vincitore, che porta a CONCLUSO.
  */
 public class EvaluationState extends AbstractHackathonState {
 
@@ -15,7 +19,8 @@ public class EvaluationState extends AbstractHackathonState {
 
     @Override
     public void passaAlProssimoStato() {
-        hackathon.cambiaStato(HackathonStateFactory.crea(HackathonStateType.CONCLUSO, hackathon));
+        throw new IllegalStateException(
+                "L'hackathon e' in valutazione: si conclude proclamando il vincitore");
     }
 
     /**
@@ -36,6 +41,38 @@ public class EvaluationState extends AbstractHackathonState {
                     "Solo il giudice assegnato all'hackathon puo' valutare le sottomissioni");
         }
         hackathon.associaValutazione(team, valutazione);
+    }
+
+    /**
+     * Il team deve essere iscritto e avere inviato una sottomissione, e tutte
+     * le sottomissioni ricevute devono essere gia' state valutate.
+     */
+    @Override
+    public void verificaProclamazione(Team team) {
+        if (team == null) {
+            throw new IllegalArgumentException("Il team vincitore e' obbligatorio");
+        }
+        if (!hackathon.isTeamIscritto(team)) {
+            throw new IllegalArgumentException(
+                    "Il team " + team.getNome() + " non e' iscritto a questo hackathon");
+        }
+        if (hackathon.sottomissioneDi(team).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Il team " + team.getNome() + " non ha inviato alcuna sottomissione");
+        }
+        boolean tutteValutate = hackathon.getSottomissioni().stream()
+                .allMatch(Sottomissione::isValutata);
+        if (!tutteValutate) {
+            throw new IllegalStateException(
+                    "Non e' possibile proclamare il vincitore: ci sono sottomissioni non ancora valutate");
+        }
+    }
+
+    /** Registra il vincitore e porta l'hackathon nella fase conclusa. */
+    @Override
+    public void proclamaVincitore(Team team) {
+        hackathon.associaVincitore(team);
+        hackathon.cambiaStato(HackathonStateFactory.crea(HackathonStateType.CONCLUSO, hackathon));
     }
 
     @Override

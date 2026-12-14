@@ -2,6 +2,7 @@ package it.unicam.hackhub.api.dto;
 
 import it.unicam.hackhub.domain.hackathon.Hackathon;
 import it.unicam.hackhub.domain.staff.MembroStaff;
+import it.unicam.hackhub.domain.team.Team;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -29,7 +30,8 @@ public record HackathonResponse(
         String organizzatore,
         String giudice,
         List<String> mentori,
-        int numeroTeamIscritti
+        int numeroTeamIscritti,
+        String vincitore
 ) {
 
     public static HackathonResponse da(Hackathon hackathon) {
@@ -47,6 +49,7 @@ public record HackathonResponse(
                 hackathon.getOrganizzatore().getNome(),
                 hackathon.getGiudice().getNome(),
                 hackathon.getMentori().stream().map(MembroStaff::getNome).toList(),
-                hackathon.numeroTeamIscritti());
+                hackathon.numeroTeamIscritti(),
+                hackathon.getVincitore().map(Team::getNome).orElse(null));
     }
 }

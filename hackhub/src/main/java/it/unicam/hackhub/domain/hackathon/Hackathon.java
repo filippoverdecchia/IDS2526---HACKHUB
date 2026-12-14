@@ -38,6 +38,8 @@ public class Hackathon {
     private final List<Team> teamIscritti = new ArrayList<>();
     private final Map<UUID, Sottomissione> sottomissioniPerTeam = new HashMap<>();
 
+    private Team vincitore;
+
     private HackathonState stato;
 
     public Hackathon(String nome, String regolamento, LocalDate scadenzaIscrizioni,
@@ -105,6 +107,21 @@ public class Hackathon {
         }
     }
 
+    /**
+     * Controlla che chi chiede sia l'organizzatore e che il team possa essere
+     * proclamato vincitore nella fase corrente. Non cambia nulla: il service
+     * la chiama prima di erogare il premio.
+     */
+    public void verificaProclamazione(UUID idOrganizzatore, Team team) {
+        verificaOrganizzatore(idOrganizzatore);
+        stato.verificaProclamazione(team);
+    }
+
+    /** Proclama il vincitore e conclude l'hackathon, se la fase lo consente. */
+    public void proclamaVincitore(Team team) {
+        stato.proclamaVincitore(team);
+    }
+
     // ===== operazioni riservate agli oggetti-stato (package-private) =====
 
     /** Cambio di fase: nessuna classe fuori dal package puo' forzare lo stato. */
@@ -124,6 +141,11 @@ public class Hackathon {
                     "Il mentore " + mentore.getNome() + " e' gia' assegnato a questo hackathon");
         }
         mentori.add(mentore);
+    }
+
+    /** Registra il team vincitore. Richiamato da EvaluationState. */
+    void associaVincitore(Team team) {
+        this.vincitore = team;
     }
 
     /** Registra un team fra gli iscritti. Richiamato da SubscriptionState. */
@@ -194,6 +216,11 @@ public class Hackathon {
     public Organizzatore getOrganizzatore() { return organizzatore; }
     public Giudice getGiudice() { return giudice; }
     public List<Mentore> getMentori() { return Collections.unmodifiableList(mentori); }
+
+    /** Vuoto finche' il vincitore non e' stato proclamato. */
+    public Optional<Team> getVincitore() {
+        return Optional.ofNullable(vincitore);
+    }
 
     public List<Team> getTeamIscritti() {
         return Collections.unmodifiableList(teamIscritti);

@@ -1,6 +1,7 @@
 package it.unicam.hackhub.application.hackathon;
 
 import it.unicam.hackhub.application.port.HackathonRepository;
+import it.unicam.hackhub.application.port.SistemaPagamento;
 import it.unicam.hackhub.application.port.StaffRepository;
 import it.unicam.hackhub.application.port.TeamRepository;
 import it.unicam.hackhub.domain.hackathon.Hackathon;
@@ -19,7 +20,8 @@ import java.util.UUID;
 
 /**
  * Logica dei casi d'uso "Crea hackathon", "Iscrivi team a hackathon",
- * "Visualizza dettagli hackathon", "Aggiungi mentore" e "Avanza fase hackathon".
+ * "Visualizza dettagli hackathon", "Aggiungi mentore", "Avanza fase hackathon"
+ * e "Proclama vincitore".
  *
  * Il service verifica la coerenza dei dati in ingresso e l'esistenza dei
  * membri dello staff, poi delega al dominio. In particolare non decide se
@@ -31,13 +33,16 @@ public class HackathonService {
     private final HackathonRepository hackathonRepository;
     private final StaffRepository staffRepository;
     private final TeamRepository teamRepository;
+    private final SistemaPagamento sistemaPagamento;
 
     public HackathonService(HackathonRepository hackathonRepository,
                             StaffRepository staffRepository,
-                            TeamRepository teamRepository) {
+                            TeamRepository teamRepository,
+                            SistemaPagamento sistemaPagamento) {
         this.hackathonRepository = hackathonRepository;
         this.staffRepository = staffRepository;
         this.teamRepository = teamRepository;
+        this.sistemaPagamento = sistemaPagamento;
     }
 
     /**
@@ -108,6 +113,35 @@ public class HackathonService {
         Mentore mentore = caricaConRuolo(idMentore, Mentore.class, "Mentore");
 
         hackathon.aggiungiMentore(idOrganizzatore, mentore);
+        return hackathonRepository.salva(hackathon);
+    }
+
+    /**
+     * Proclama il vincitore, eroga il premio e conclude l'hackathon.
+     *
+     * Prima si verifica tutto, poi si paga, infine si cambia lo stato: se il
+     * pagamento fallisce l'hackathon resta in valutazione e la proclamazione
+     * puo' essere ripetuta.
+     *
+     * @throws IllegalArgumentException      se l'hackathon o il team non esistono,
+     *                                       se chi chiede non e' l'organizzatore
+     *                                       o se il team non e' iscritto o non ha sottomesso
+     * @throws IllegalStateException         se l'hackathon non e' in valutazione
+     *                                       o non tutte le sottomissioni sono valutate
+     * @throws it.unicam.hackhub.application.port.PagamentoNonRiuscitoException
+     *                                       se il sistema di pagamento rifiuta il pagamento
+     */
+    public Hackathon proclamaVincitore(UUID idHackathon, UUID idOrganizzatore, UUID idTeam) {
+        Hackathon hackathon = caricaHackathon(idHackathon);
+        Team team = teamRepository.trovaPerId(idTeam)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Team non trovato: " + idTeam));
+
+        hackathon.verificaProclamazione(idOrganizzatore, team);
+        BigDecimal premio = hackathon.getPremio();
+        sistemaPagamento.erogaPremio(team, premio);
+        hackathon.proclamaVincitore(team);
+
         return hackathonRepository.salva(hackathon);
     }
 

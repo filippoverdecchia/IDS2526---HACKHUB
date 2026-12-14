@@ -4,6 +4,7 @@ import it.unicam.hackhub.api.dto.AggiungiMentoreRequest;
 import it.unicam.hackhub.api.dto.AvanzaFaseRequest;
 import it.unicam.hackhub.api.dto.CreaHackathonRequest;
 import it.unicam.hackhub.api.dto.HackathonResponse;
+import it.unicam.hackhub.api.dto.ProclamaVincitoreRequest;
 import it.unicam.hackhub.application.hackathon.DatiHackathon;
 import it.unicam.hackhub.application.hackathon.HackathonService;
 import it.unicam.hackhub.domain.hackathon.Hackathon;
@@ -74,6 +75,14 @@ public class HackathonController {
     public HackathonResponse avanzaFase(@PathVariable UUID id,
                                         @Valid @RequestBody AvanzaFaseRequest richiesta) {
         return HackathonResponse.da(hackathonService.avanzaFase(id, richiesta.idOrganizzatore()));
+    }
+
+    /** Caso d'uso "Proclama vincitore": eroga il premio e conclude l'hackathon. */
+    @PostMapping("/{id}/vincitore")
+    public HackathonResponse proclamaVincitore(@PathVariable UUID id,
+                                               @Valid @RequestBody ProclamaVincitoreRequest richiesta) {
+        return HackathonResponse.da(hackathonService.proclamaVincitore(
+                id, richiesta.idOrganizzatore(), richiesta.idTeam()));
     }
 
     /** Caso d'uso "Aggiungi mentore". */

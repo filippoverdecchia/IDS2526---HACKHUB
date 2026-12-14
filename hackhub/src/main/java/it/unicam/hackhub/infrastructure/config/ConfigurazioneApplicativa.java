@@ -52,8 +52,10 @@ public class ConfigurazioneApplicativa {
     @Bean
     public HackathonService hackathonService(HackathonRepository hackathonRepository,
                                              StaffRepository staffRepository,
-                                             TeamRepository teamRepository) {
-        return new HackathonService(hackathonRepository, staffRepository, teamRepository);
+                                             TeamRepository teamRepository,
+                                             SistemaPagamento sistemaPagamento) {
+        return new HackathonService(hackathonRepository, staffRepository, teamRepository,
+                sistemaPagamento);
     }
 
     @Bean

@@ -51,6 +51,16 @@ public abstract class AbstractHackathonState implements HackathonState {
         throw operazioneNonPermessa("valutare una sottomissione");
     }
 
+    @Override
+    public void verificaProclamazione(Team team) {
+        throw operazioneNonPermessa("proclamare il vincitore");
+    }
+
+    @Override
+    public void proclamaVincitore(Team team) {
+        throw operazioneNonPermessa("proclamare il vincitore");
+    }
+
     /** Consentita per default: solo EndedState la vieta. */
     @Override
     public void aggiungiMentore(Mentore mentore) {

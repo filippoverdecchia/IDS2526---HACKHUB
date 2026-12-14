@@ -15,7 +15,7 @@ import it.unicam.hackhub.domain.team.Team;
  * Corrispondenza tra fase e operazione consentita:
  *   IN_ISCRIZIONE  -> iscriviTeam
  *   IN_CORSO       -> aggiungiSottomissione
- *   IN_VALUTAZIONE -> valutaSottomissione
+ *   IN_VALUTAZIONE -> valutaSottomissione, verificaProclamazione, proclamaVincitore
  *   CONCLUSO       -> nessuna
  *
  * Fa eccezione aggiungiMentore, consentita in tutte le fasi tranne CONCLUSO.
@@ -36,6 +36,15 @@ public interface HackathonState {
 
     /** Aggiunge un mentore all'hackathon. Consentito finche' l'hackathon non e' concluso. */
     void aggiungiMentore(Mentore mentore);
+
+    /**
+     * Verifica che il team possa essere proclamato vincitore, senza cambiare
+     * nulla. Consentito solo in valutazione.
+     */
+    void verificaProclamazione(Team team);
+
+    /** Registra il vincitore e conclude l'hackathon. Consentito solo in valutazione. */
+    void proclamaVincitore(Team team);
 
     /** Tipo enumerato corrispondente a questo stato. */
     HackathonStateType tipo();

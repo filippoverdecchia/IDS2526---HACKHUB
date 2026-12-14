@@ -1,8 +1,12 @@
 package it.unicam.hackhub.domain.hackathon;
 
+import it.unicam.hackhub.domain.sottomissione.Sottomissione;
+import it.unicam.hackhub.domain.sottomissione.Valutazione;
 import it.unicam.hackhub.domain.staff.Giudice;
 import it.unicam.hackhub.domain.staff.Mentore;
 import it.unicam.hackhub.domain.staff.Organizzatore;
+import it.unicam.hackhub.domain.staff.Utente;
+import it.unicam.hackhub.domain.team.Team;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -17,20 +21,24 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Verifica le regole dell'hackathon introdotte nell'iterazione 3:
- * operazioni riservate all'organizzatore e aggiunta dei mentori.
+ * operazioni riservate all'organizzatore, aggiunta dei mentori e
+ * proclamazione del vincitore.
  */
-@DisplayName("Hackathon: organizzatore e mentori")
+@DisplayName("Hackathon: organizzatore, mentori e vincitore")
 class HackathonTest {
 
     private Hackathon hackathon;
     private Organizzatore organizzatore;
     private Mentore mentore;
     private Mentore nuovoMentore;
+    private Giudice giudice;
+    private Team team;
+    private Team altroTeam;
 
     @BeforeEach
     void preparaHackathon() {
         organizzatore = new Organizzatore("anna@unicam.it", "password", "Anna Rossi");
-        Giudice giudice = new Giudice("marco@unicam.it", "password", "Marco Bianchi");
+        giudice = new Giudice("marco@unicam.it", "password", "Marco Bianchi");
         mentore = new Mentore("sara@unicam.it", "password", "Sara Verdi");
         nuovoMentore = new Mentore("elena@unicam.it", "password", "Elena Gialli");
 
@@ -41,6 +49,11 @@ class HackathonTest {
                 LocalDate.now().plusDays(12),
                 "Camerino", new BigDecimal("1000"), 4,
                 organizzatore, giudice, List.of(mentore));
+
+        team = new Team("I Byte Perduti",
+                new Utente("luca@studenti.unicam.it", "password", "Luca Neri"));
+        altroTeam = new Team("Null Pointer",
+                new Utente("giulia@studenti.unicam.it", "password", "Giulia Blu"));
     }
 
     @Nested
@@ -103,5 +116,94 @@ class HackathonTest {
             assertThrows(UnsupportedOperationException.class,
                     () -> hackathon.getMentori().add(nuovoMentore));
         }
+
+        @Test
+        @DisplayName("a hackathon concluso non si possono aggiungere mentori")
+        void aggiuntaRifiutataAdHackathonConcluso() {
+            portaInValutazioneConSottomissioni();
+            hackathon.valutaSottomissione(team, unaValutazione());
+            hackathon.valutaSottomissione(altroTeam, unaValutazione());
+            hackathon.proclamaVincitore(team);
+
+            assertThrows(IllegalStateException.class,
+                    () -> hackathon.aggiungiMentore(organizzatore.getId(), nuovoMentore));
+        }
+    }
+
+    @Nested
+    @DisplayName("Proclama vincitore")
+    class ProclamaVincitore {
+
+        @Test
+        @DisplayName("con tutte le sottomissioni valutate il vincitore e' proclamato e l'hackathon si conclude")
+        void proclamazioneRiuscita() {
+            portaInValutazioneConSottomissioni();
+            hackathon.valutaSottomissione(team, unaValutazione());
+            hackathon.valutaSottomissione(altroTeam, unaValutazione());
+
+            hackathon.verificaProclamazione(organizzatore.getId(), team);
+            hackathon.proclamaVincitore(team);
+
+            assertEquals(HackathonStateType.CONCLUSO, hackathon.tipoStato());
+            assertEquals(team, hackathon.getVincitore().orElseThrow());
+        }
+
+        @Test
+        @DisplayName("con una sottomissione non ancora valutata la proclamazione e' rifiutata")
+        void sottomissioneNonValutata() {
+            portaInValutazioneConSottomissioni();
+            hackathon.valutaSottomissione(team, unaValutazione());
+
+            assertThrows(IllegalStateException.class,
+                    () -> hackathon.verificaProclamazione(organizzatore.getId(), team));
+        }
+
+        @Test
+        @DisplayName("fuori dalla fase di valutazione la proclamazione e' rifiutata")
+        void faseSbagliata() {
+            hackathon.iscriviTeam(team);
+
+            assertAll(
+                    () -> assertThrows(IllegalStateException.class,
+                            () -> hackathon.verificaProclamazione(organizzatore.getId(), team)),
+                    () -> assertThrows(IllegalStateException.class,
+                            () -> hackathon.proclamaVincitore(team)));
+        }
+
+        @Test
+        @DisplayName("un team non iscritto non puo' essere proclamato vincitore")
+        void teamNonIscritto() {
+            portaInValutazioneConSottomissioni();
+            Team estraneo = new Team("Estranei",
+                    new Utente("paolo@studenti.unicam.it", "password", "Paolo Gialli"));
+
+            assertThrows(IllegalArgumentException.class,
+                    () -> hackathon.verificaProclamazione(organizzatore.getId(), estraneo));
+        }
+
+        @Test
+        @DisplayName("solo l'organizzatore puo' proclamare il vincitore")
+        void nonOrganizzatore() {
+            portaInValutazioneConSottomissioni();
+
+            assertThrows(IllegalArgumentException.class,
+                    () -> hackathon.verificaProclamazione(giudice.getId(), team));
+        }
+    }
+
+    // ===== metodi di supporto =====
+
+    /** Iscrive due team, fa inviare a entrambi una sottomissione e porta l'hackathon in valutazione. */
+    private void portaInValutazioneConSottomissioni() {
+        hackathon.iscriviTeam(team);
+        hackathon.iscriviTeam(altroTeam);
+        hackathon.passaAlProssimoStato();
+        hackathon.aggiungiSottomissione(team, new Sottomissione("Titolo", "Contenuto"));
+        hackathon.aggiungiSottomissione(altroTeam, new Sottomissione("Altro titolo", "Altro contenuto"));
+        hackathon.passaAlProssimoStato();
+    }
+
+    private Valutazione unaValutazione() {
+        return new Valutazione("Buon lavoro", 8, giudice);
     }
 }
