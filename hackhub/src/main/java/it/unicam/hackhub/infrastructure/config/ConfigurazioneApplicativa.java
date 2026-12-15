@@ -10,6 +10,7 @@ import it.unicam.hackhub.application.port.SistemaPagamento;
 import it.unicam.hackhub.application.port.StaffRepository;
 import it.unicam.hackhub.application.port.TeamRepository;
 import it.unicam.hackhub.application.port.UtenteRepository;
+import it.unicam.hackhub.application.segnalazione.SegnalazioneService;
 import it.unicam.hackhub.application.sottomissione.SottomissioneService;
 import it.unicam.hackhub.application.supporto.SupportoService;
 import it.unicam.hackhub.application.team.TeamService;
@@ -101,5 +102,11 @@ public class ConfigurazioneApplicativa {
                                            SistemaCalendar sistemaCalendar) {
         return new SupportoService(hackathonRepository, utenteRepository, teamRepository,
                 sistemaCalendar);
+    }
+
+    @Bean
+    public SegnalazioneService segnalazioneService(HackathonRepository hackathonRepository,
+                                                   TeamRepository teamRepository) {
+        return new SegnalazioneService(hackathonRepository, teamRepository);
     }
 }

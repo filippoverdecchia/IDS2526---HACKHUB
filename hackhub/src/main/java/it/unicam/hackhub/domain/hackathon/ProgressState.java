@@ -1,5 +1,6 @@
 package it.unicam.hackhub.domain.hackathon;
 
+import it.unicam.hackhub.domain.segnalazione.Segnalazione;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.supporto.RichiestaSupporto;
 import it.unicam.hackhub.domain.team.Team;
@@ -52,6 +53,12 @@ public class ProgressState extends AbstractHackathonState {
     @Override
     public void verificaPropostaCall() {
         // consentito: nessun vincolo ulteriore legato alla fase
+    }
+
+    /** Il mentore segnala violazioni mentre i team lavorano. */
+    @Override
+    public void aggiungiSegnalazione(Segnalazione segnalazione) {
+        registraSegnalazione(segnalazione);
     }
 
     @Override

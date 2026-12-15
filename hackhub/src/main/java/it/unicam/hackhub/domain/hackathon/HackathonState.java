@@ -1,5 +1,6 @@
 package it.unicam.hackhub.domain.hackathon;
 
+import it.unicam.hackhub.domain.segnalazione.Segnalazione;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
 import it.unicam.hackhub.domain.staff.Mentore;
@@ -15,8 +16,10 @@ import it.unicam.hackhub.domain.team.Team;
  *
  * Corrispondenza tra fase e operazione consentita:
  *   IN_ISCRIZIONE  -> iscriviTeam
- *   IN_CORSO       -> aggiungiSottomissione, aggiungiRichiestaSupporto, verificaPropostaCall
- *   IN_VALUTAZIONE -> valutaSottomissione, verificaProclamazione, proclamaVincitore
+ *   IN_CORSO       -> aggiungiSottomissione, aggiungiRichiestaSupporto, verificaPropostaCall,
+ *                     aggiungiSegnalazione
+ *   IN_VALUTAZIONE -> valutaSottomissione, verificaProclamazione, proclamaVincitore,
+ *                     aggiungiSegnalazione
  *   CONCLUSO       -> nessuna
  *
  * Fa eccezione aggiungiMentore, consentita in tutte le fasi tranne CONCLUSO.
@@ -52,6 +55,9 @@ public interface HackathonState {
 
     /** Controlla che si possa proporre una call. Consentito solo a hackathon in corso. */
     void verificaPropostaCall();
+
+    /** Registra la segnalazione di un mentore. Consentito in corso e in valutazione. */
+    void aggiungiSegnalazione(Segnalazione segnalazione);
 
     /** Tipo enumerato corrispondente a questo stato. */
     HackathonStateType tipo();

@@ -1,5 +1,6 @@
 package it.unicam.hackhub.domain.hackathon;
 
+import it.unicam.hackhub.domain.segnalazione.Segnalazione;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
 import it.unicam.hackhub.domain.staff.Giudice;
@@ -40,6 +41,7 @@ public class Hackathon {
     private final List<Team> teamIscritti = new ArrayList<>();
     private final Map<UUID, Sottomissione> sottomissioniPerTeam = new HashMap<>();
     private final List<RichiestaSupporto> richiesteSupporto = new ArrayList<>();
+    private final List<Segnalazione> segnalazioni = new ArrayList<>();
 
     private Team vincitore;
 
@@ -86,6 +88,11 @@ public class Hackathon {
     /** Registra la richiesta di supporto di un team, se la fase lo consente. */
     public void aggiungiRichiestaSupporto(RichiestaSupporto richiesta) {
         stato.aggiungiRichiestaSupporto(richiesta);
+    }
+
+    /** Registra la segnalazione di un mentore, se la fase lo consente. */
+    public void aggiungiSegnalazione(Segnalazione segnalazione) {
+        stato.aggiungiSegnalazione(segnalazione);
     }
 
     public HackathonStateType tipoStato() {
@@ -192,6 +199,11 @@ public class Hackathon {
         richiesteSupporto.add(richiesta);
     }
 
+    /** Registra una segnalazione. Richiamato da ProgressState ed EvaluationState. */
+    void associaSegnalazione(Segnalazione segnalazione) {
+        segnalazioni.add(segnalazione);
+    }
+
     /** Registra un team fra gli iscritti. Richiamato da SubscriptionState. */
     void associaTeam(Team team) {
         teamIscritti.add(team);
@@ -245,6 +257,11 @@ public class Hackathon {
     /** Richieste di supporto inviate dai team, nell'ordine di arrivo. */
     public List<RichiestaSupporto> getRichiesteSupporto() {
         return List.copyOf(richiesteSupporto);
+    }
+
+    /** Segnalazioni inviate dai mentori, nell'ordine di arrivo. */
+    public List<Segnalazione> getSegnalazioni() {
+        return List.copyOf(segnalazioni);
     }
 
     /** Richiesta di supporto con l'identificativo indicato. */

@@ -1,5 +1,6 @@
 package it.unicam.hackhub.domain.hackathon;
 
+import it.unicam.hackhub.domain.segnalazione.Segnalazione;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
 import it.unicam.hackhub.domain.staff.Mentore;
@@ -70,6 +71,23 @@ public abstract class AbstractHackathonState implements HackathonState {
     @Override
     public void verificaPropostaCall() {
         throw operazioneNonPermessa("proporre una call");
+    }
+
+    @Override
+    public void aggiungiSegnalazione(Segnalazione segnalazione) {
+        throw operazioneNonPermessa("inviare una segnalazione");
+    }
+
+    /**
+     * Comportamento comune agli stati che accettano segnalazioni: il team
+     * segnalato deve essere iscritto all'hackathon.
+     */
+    protected void registraSegnalazione(Segnalazione segnalazione) {
+        if (segnalazione == null) {
+            throw new IllegalArgumentException("La segnalazione e' obbligatoria");
+        }
+        verificaTeamIscritto(segnalazione.getTeam());
+        hackathon.associaSegnalazione(segnalazione);
     }
 
     /** Consentita per default: solo EndedState la vieta. */

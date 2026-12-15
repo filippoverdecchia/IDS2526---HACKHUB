@@ -1,5 +1,6 @@
 package it.unicam.hackhub.domain.hackathon;
 
+import it.unicam.hackhub.domain.segnalazione.Segnalazione;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
 import it.unicam.hackhub.domain.team.Team;
@@ -73,6 +74,12 @@ public class EvaluationState extends AbstractHackathonState {
     public void proclamaVincitore(Team team) {
         hackathon.associaVincitore(team);
         hackathon.cambiaStato(HackathonStateFactory.crea(HackathonStateType.CONCLUSO, hackathon));
+    }
+
+    /** Una violazione puo' emergere anche esaminando le sottomissioni. */
+    @Override
+    public void aggiungiSegnalazione(Segnalazione segnalazione) {
+        registraSegnalazione(segnalazione);
     }
 
     @Override
