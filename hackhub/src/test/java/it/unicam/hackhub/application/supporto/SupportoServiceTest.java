@@ -1,5 +1,6 @@
 package it.unicam.hackhub.application.supporto;
 
+import it.unicam.hackhub.application.port.PrenotazioneNonRiuscitaException;
 import it.unicam.hackhub.domain.hackathon.Hackathon;
 import it.unicam.hackhub.domain.staff.Giudice;
 import it.unicam.hackhub.domain.staff.Mentore;
@@ -17,12 +18,19 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Verifica i casi d'uso "Richiedi supporto" e "Visualizza richieste di supporto". */
+/**
+ * Verifica i casi d'uso "Richiedi supporto", "Visualizza richieste di
+ * supporto" e "Proponi una call".
+ *
+ * Il Calendar e' sostituito da un finto adapter che restituisce un link fisso
+ * o rifiuta la prenotazione: e' il vantaggio della porta SistemaCalendar.
+ */
 @DisplayName("Richieste di supporto")
 class SupportoServiceTest {
 
@@ -35,12 +43,22 @@ class SupportoServiceTest {
     private Utente membro;
     private Team team;
 
+    private boolean calendarRifiuta;
+    private int prenotazioni;
+
     @BeforeEach
     void prepara() {
         InMemoryHackathonRepository hackathonRepository = new InMemoryHackathonRepository();
         utenteRepository = new InMemoryUtenteRepository();
         teamRepository = new InMemoryTeamRepository();
-        supportoService = new SupportoService(hackathonRepository, utenteRepository, teamRepository);
+        supportoService = new SupportoService(hackathonRepository, utenteRepository, teamRepository,
+                (mentoreCall, teamCall, dataOra) -> {
+                    if (calendarRifiuta) {
+                        throw new PrenotazioneNonRiuscitaException("slot non disponibile");
+                    }
+                    prenotazioni++;
+                    return "https://calendar.example/call/1";
+                });
 
         mentore = new Mentore("sara@unicam.it", "password", "Sara Verdi");
         hackathon = hackathonRepository.salva(new Hackathon(
@@ -120,5 +138,82 @@ class SupportoServiceTest {
     void mentoreNonAssegnato() {
         assertThrows(IllegalArgumentException.class,
                 () -> supportoService.trovaRichieste(hackathon.getId(), UUID.randomUUID()));
+    }
+
+    @Test
+    @DisplayName("il mentore propone una call: il Calendar prenota lo slot e la richiesta passa a CALL_PROPOSTA")
+    void callProposta() {
+        RichiestaSupporto richiesta = richiestaInCorso();
+        LocalDateTime domani = LocalDateTime.now().plusDays(1);
+
+        RichiestaSupporto aggiornata = supportoService.proponiCall(
+                hackathon.getId(), richiesta.getId(), mentore.getId(), domani);
+
+        assertEquals(StatoRichiesta.CALL_PROPOSTA, aggiornata.getStato());
+        assertEquals("https://calendar.example/call/1", aggiornata.getCall().orElseThrow().getLink());
+        assertEquals(mentore, aggiornata.getCall().orElseThrow().getMentore());
+    }
+
+    @Test
+    @DisplayName("una richiesta che ha gia' una call e una data passata sono rifiutate senza prenotare")
+    void propostaNonValida() {
+        RichiestaSupporto richiesta = richiestaInCorso();
+        supportoService.proponiCall(hackathon.getId(), richiesta.getId(), mentore.getId(),
+                LocalDateTime.now().plusDays(1));
+
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> supportoService.proponiCall(hackathon.getId(), richiesta.getId(),
+                                mentore.getId(), LocalDateTime.now().plusDays(2))),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> supportoService.proponiCall(hackathon.getId(),
+                                richiestaInCorsoAggiuntiva().getId(), mentore.getId(),
+                                LocalDateTime.now().minusHours(1))));
+        assertEquals(1, prenotazioni);
+    }
+
+    @Test
+    @DisplayName("un mentore non assegnato non puo' proporre una call")
+    void propostaDaMentoreNonAssegnato() {
+        RichiestaSupporto richiesta = richiestaInCorso();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> supportoService.proponiCall(hackathon.getId(), richiesta.getId(),
+                        UUID.randomUUID(), LocalDateTime.now().plusDays(1)));
+    }
+
+    @Test
+    @DisplayName("a hackathon in valutazione non si propongono call")
+    void propostaFuoriFase() {
+        RichiestaSupporto richiesta = richiestaInCorso();
+        hackathon.passaAlProssimoStato();
+
+        assertThrows(IllegalStateException.class,
+                () -> supportoService.proponiCall(hackathon.getId(), richiesta.getId(),
+                        mentore.getId(), LocalDateTime.now().plusDays(1)));
+    }
+
+    @Test
+    @DisplayName("se il Calendar non prenota lo slot la richiesta resta aperta")
+    void calendarNonDisponibile() {
+        RichiestaSupporto richiesta = richiestaInCorso();
+        calendarRifiuta = true;
+
+        assertThrows(PrenotazioneNonRiuscitaException.class,
+                () -> supportoService.proponiCall(hackathon.getId(), richiesta.getId(),
+                        mentore.getId(), LocalDateTime.now().plusDays(1)));
+        assertEquals(StatoRichiesta.APERTA, richiesta.getStato());
+        assertTrue(richiesta.getCall().isEmpty());
+    }
+
+    /** Porta l'hackathon in corso e registra una richiesta del team. */
+    private RichiestaSupporto richiestaInCorso() {
+        hackathon.passaAlProssimoStato();
+        return supportoService.richiedi(hackathon.getId(), membro.getId(), "Aiuto con il deploy");
+    }
+
+    /** Seconda richiesta dello stesso team, con l'hackathon gia' in corso. */
+    private RichiestaSupporto richiestaInCorsoAggiuntiva() {
+        return supportoService.richiedi(hackathon.getId(), membro.getId(), "Altra domanda");
     }
 }

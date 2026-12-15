@@ -15,7 +15,7 @@ import it.unicam.hackhub.domain.team.Team;
  *
  * Corrispondenza tra fase e operazione consentita:
  *   IN_ISCRIZIONE  -> iscriviTeam
- *   IN_CORSO       -> aggiungiSottomissione, aggiungiRichiestaSupporto
+ *   IN_CORSO       -> aggiungiSottomissione, aggiungiRichiestaSupporto, verificaPropostaCall
  *   IN_VALUTAZIONE -> valutaSottomissione, verificaProclamazione, proclamaVincitore
  *   CONCLUSO       -> nessuna
  *
@@ -49,6 +49,9 @@ public interface HackathonState {
 
     /** Registra una richiesta di supporto di un team. Consentito solo a hackathon in corso. */
     void aggiungiRichiestaSupporto(RichiestaSupporto richiesta);
+
+    /** Controlla che si possa proporre una call. Consentito solo a hackathon in corso. */
+    void verificaPropostaCall();
 
     /** Tipo enumerato corrispondente a questo stato. */
     HackathonStateType tipo();

@@ -1,5 +1,6 @@
 package it.unicam.hackhub.api.controller;
 
+import it.unicam.hackhub.api.dto.ProponiCallRequest;
 import it.unicam.hackhub.api.dto.RichiediSupportoRequest;
 import it.unicam.hackhub.api.dto.RichiestaSupportoResponse;
 import it.unicam.hackhub.application.supporto.SupportoService;
@@ -35,6 +36,15 @@ public class SupportoController {
         RichiestaSupporto registrata = supportoService.richiedi(
                 idHackathon, richiesta.idUtente(), richiesta.descrizione());
         return ResponseEntity.status(HttpStatus.CREATED).body(RichiestaSupportoResponse.da(registrata));
+    }
+
+    /** Caso d'uso "Proponi una call": la prenotazione passa per il Calendar esterno. */
+    @PostMapping("/{idRichiesta}/call")
+    public RichiestaSupportoResponse proponiCall(@PathVariable UUID idHackathon,
+                                                 @PathVariable UUID idRichiesta,
+                                                 @Valid @RequestBody ProponiCallRequest richiesta) {
+        return RichiestaSupportoResponse.da(supportoService.proponiCall(
+                idHackathon, idRichiesta, richiesta.idMentore(), richiesta.dataOra()));
     }
 
     /**

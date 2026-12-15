@@ -97,7 +97,9 @@ public class ConfigurazioneApplicativa {
     @Bean
     public SupportoService supportoService(HackathonRepository hackathonRepository,
                                            UtenteRepository utenteRepository,
-                                           TeamRepository teamRepository) {
-        return new SupportoService(hackathonRepository, utenteRepository, teamRepository);
+                                           TeamRepository teamRepository,
+                                           SistemaCalendar sistemaCalendar) {
+        return new SupportoService(hackathonRepository, utenteRepository, teamRepository,
+                sistemaCalendar);
     }
 }

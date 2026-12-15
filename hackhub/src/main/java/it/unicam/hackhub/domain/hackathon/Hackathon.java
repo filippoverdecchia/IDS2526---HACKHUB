@@ -11,6 +11,7 @@ import it.unicam.hackhub.domain.team.Team;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 
 /**
@@ -130,6 +131,22 @@ public class Hackathon {
     }
 
     /**
+     * Controlla che nella fase corrente si possa proporre una call e che la
+     * richiesta indicata la ammetta per la data e l'ora indicate. Non cambia
+     * nulla: il service la chiama prima di prenotare lo slot sul Calendar.
+     *
+     * @return la richiesta di supporto a cui la call risponde
+     * @throws IllegalArgumentException se la richiesta non esiste, ha gia' una call o la data non e' futura
+     * @throws IllegalStateException    se l'hackathon non e' in corso
+     */
+    public RichiestaSupporto verificaPropostaCall(UUID idRichiesta, LocalDateTime dataOra) {
+        stato.verificaPropostaCall();
+        RichiestaSupporto richiesta = trovaRichiesta(idRichiesta);
+        richiesta.verificaProposta(dataOra);
+        return richiesta;
+    }
+
+    /**
      * Controlla che chi chiede sia l'organizzatore e che il team possa essere
      * proclamato vincitore nella fase corrente. Non cambia nulla: il service
      * la chiama prima di erogare il premio.
@@ -228,6 +245,15 @@ public class Hackathon {
     /** Richieste di supporto inviate dai team, nell'ordine di arrivo. */
     public List<RichiestaSupporto> getRichiesteSupporto() {
         return List.copyOf(richiesteSupporto);
+    }
+
+    /** Richiesta di supporto con l'identificativo indicato. */
+    public RichiestaSupporto trovaRichiesta(UUID idRichiesta) {
+        return richiesteSupporto.stream()
+                .filter(r -> r.getId().equals(idRichiesta))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Richiesta di supporto non trovata: " + idRichiesta));
     }
 
     public int numeroTeamIscritti() {

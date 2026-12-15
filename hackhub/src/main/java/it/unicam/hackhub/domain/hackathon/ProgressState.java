@@ -48,6 +48,12 @@ public class ProgressState extends AbstractHackathonState {
         hackathon.associaRichiestaSupporto(richiesta);
     }
 
+    /** I mentori propongono call ai team mentre l'hackathon e' in corso. */
+    @Override
+    public void verificaPropostaCall() {
+        // consentito: nessun vincolo ulteriore legato alla fase
+    }
+
     @Override
     public HackathonStateType tipo() {
         return HackathonStateType.IN_CORSO;

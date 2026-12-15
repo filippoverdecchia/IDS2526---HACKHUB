@@ -67,6 +67,11 @@ public abstract class AbstractHackathonState implements HackathonState {
         throw operazioneNonPermessa("richiedere supporto");
     }
 
+    @Override
+    public void verificaPropostaCall() {
+        throw operazioneNonPermessa("proporre una call");
+    }
+
     /** Consentita per default: solo EndedState la vieta. */
     @Override
     public void aggiungiMentore(Mentore mentore) {
