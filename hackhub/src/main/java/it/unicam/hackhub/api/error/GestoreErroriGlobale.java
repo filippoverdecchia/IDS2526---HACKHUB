@@ -1,6 +1,7 @@
 package it.unicam.hackhub.api.error;
 
 import it.unicam.hackhub.application.port.PagamentoNonRiuscitoException;
+import it.unicam.hackhub.application.port.PrenotazioneNonRiuscitaException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
  *   IllegalArgumentException -> 400, i dati forniti non sono validi
  *   IllegalStateException    -> 409, l'operazione non e' ammessa nella fase corrente
  *   PagamentoNonRiuscitoException -> 502, il sistema di pagamento esterno ha fallito
+ *   PrenotazioneNonRiuscitaException -> 502, il Calendar esterno non ha prenotato la call
  *   errori di formato della richiesta (validazione, JSON, parametri) -> 400
  */
 @RestControllerAdvice
@@ -46,6 +48,12 @@ public class GestoreErroriGlobale {
     /** Il sistema di pagamento esterno non ha eseguito il pagamento. */
     @ExceptionHandler(PagamentoNonRiuscitoException.class)
     public ResponseEntity<Map<String, Object>> pagamentoNonRiuscito(PagamentoNonRiuscitoException eccezione) {
+        return risposta(HttpStatus.BAD_GATEWAY, eccezione.getMessage());
+    }
+
+    /** Il Calendar esterno non ha prenotato la call. */
+    @ExceptionHandler(PrenotazioneNonRiuscitaException.class)
+    public ResponseEntity<Map<String, Object>> prenotazioneNonRiuscita(PrenotazioneNonRiuscitaException eccezione) {
         return risposta(HttpStatus.BAD_GATEWAY, eccezione.getMessage());
     }
 
