@@ -3,6 +3,7 @@ package it.unicam.hackhub.domain.hackathon;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
 import it.unicam.hackhub.domain.staff.Mentore;
+import it.unicam.hackhub.domain.supporto.RichiestaSupporto;
 import it.unicam.hackhub.domain.team.Team;
 
 /**
@@ -14,7 +15,7 @@ import it.unicam.hackhub.domain.team.Team;
  *
  * Corrispondenza tra fase e operazione consentita:
  *   IN_ISCRIZIONE  -> iscriviTeam
- *   IN_CORSO       -> aggiungiSottomissione
+ *   IN_CORSO       -> aggiungiSottomissione, aggiungiRichiestaSupporto
  *   IN_VALUTAZIONE -> valutaSottomissione, verificaProclamazione, proclamaVincitore
  *   CONCLUSO       -> nessuna
  *
@@ -45,6 +46,9 @@ public interface HackathonState {
 
     /** Registra il vincitore e conclude l'hackathon. Consentito solo in valutazione. */
     void proclamaVincitore(Team team);
+
+    /** Registra una richiesta di supporto di un team. Consentito solo a hackathon in corso. */
+    void aggiungiRichiestaSupporto(RichiestaSupporto richiesta);
 
     /** Tipo enumerato corrispondente a questo stato. */
     HackathonStateType tipo();

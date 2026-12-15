@@ -6,6 +6,7 @@ import it.unicam.hackhub.domain.staff.Giudice;
 import it.unicam.hackhub.domain.staff.MembroStaff;
 import it.unicam.hackhub.domain.staff.Mentore;
 import it.unicam.hackhub.domain.staff.Organizzatore;
+import it.unicam.hackhub.domain.supporto.RichiestaSupporto;
 import it.unicam.hackhub.domain.team.Team;
 
 import java.math.BigDecimal;
@@ -37,6 +38,7 @@ public class Hackathon {
 
     private final List<Team> teamIscritti = new ArrayList<>();
     private final Map<UUID, Sottomissione> sottomissioniPerTeam = new HashMap<>();
+    private final List<RichiestaSupporto> richiesteSupporto = new ArrayList<>();
 
     private Team vincitore;
 
@@ -80,6 +82,11 @@ public class Hackathon {
         stato.valutaSottomissione(team, valutazione);
     }
 
+    /** Registra la richiesta di supporto di un team, se la fase lo consente. */
+    public void aggiungiRichiestaSupporto(RichiestaSupporto richiesta) {
+        stato.aggiungiRichiestaSupporto(richiesta);
+    }
+
     public HackathonStateType tipoStato() {
         return stato.tipo();
     }
@@ -105,6 +112,21 @@ public class Hackathon {
             throw new IllegalArgumentException(
                     "Solo l'organizzatore dell'hackathon puo' eseguire questa operazione");
         }
+    }
+
+    /**
+     * Verifica che il mentore indicato sia fra i mentori di questo hackathon
+     * e lo restituisce (Information Expert: e' l'hackathon a conoscere il
+     * proprio staff).
+     *
+     * @throws IllegalArgumentException se il mentore non e' assegnato all'hackathon
+     */
+    public Mentore verificaMentore(UUID idMentore) {
+        return mentori.stream()
+                .filter(m -> m.getId().equals(idMentore))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Il mentore non e' assegnato a questo hackathon"));
     }
 
     /**
@@ -146,6 +168,11 @@ public class Hackathon {
     /** Registra il team vincitore. Richiamato da EvaluationState. */
     void associaVincitore(Team team) {
         this.vincitore = team;
+    }
+
+    /** Registra una richiesta di supporto. Richiamato da ProgressState. */
+    void associaRichiestaSupporto(RichiestaSupporto richiesta) {
+        richiesteSupporto.add(richiesta);
     }
 
     /** Registra un team fra gli iscritti. Richiamato da SubscriptionState. */
@@ -196,6 +223,11 @@ public class Hackathon {
     /** Sottomissioni ricevute, una per ogni team che ha inviato il proprio elaborato. */
     public List<Sottomissione> getSottomissioni() {
         return List.copyOf(sottomissioniPerTeam.values());
+    }
+
+    /** Richieste di supporto inviate dai team, nell'ordine di arrivo. */
+    public List<RichiestaSupporto> getRichiesteSupporto() {
+        return List.copyOf(richiesteSupporto);
     }
 
     public int numeroTeamIscritti() {

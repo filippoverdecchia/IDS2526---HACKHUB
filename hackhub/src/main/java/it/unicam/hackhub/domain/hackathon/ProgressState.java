@@ -1,6 +1,7 @@
 package it.unicam.hackhub.domain.hackathon;
 
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
+import it.unicam.hackhub.domain.supporto.RichiestaSupporto;
 import it.unicam.hackhub.domain.team.Team;
 
 /**
@@ -35,6 +36,16 @@ public class ProgressState extends AbstractHackathonState {
         hackathon.sottomissioneDi(team).ifPresentOrElse(
                 esistente -> esistente.aggiorna(sottomissione.getTitolo(), sottomissione.getContenuto()),
                 () -> hackathon.associaSottomissione(team, sottomissione));
+    }
+
+    /** I team chiedono supporto ai mentori mentre lavorano: solo a hackathon in corso. */
+    @Override
+    public void aggiungiRichiestaSupporto(RichiestaSupporto richiesta) {
+        if (richiesta == null) {
+            throw new IllegalArgumentException("La richiesta di supporto e' obbligatoria");
+        }
+        verificaTeamIscritto(richiesta.getTeam());
+        hackathon.associaRichiestaSupporto(richiesta);
     }
 
     @Override

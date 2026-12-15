@@ -10,6 +10,7 @@ import it.unicam.hackhub.application.port.StaffRepository;
 import it.unicam.hackhub.application.port.TeamRepository;
 import it.unicam.hackhub.application.port.UtenteRepository;
 import it.unicam.hackhub.application.sottomissione.SottomissioneService;
+import it.unicam.hackhub.application.supporto.SupportoService;
 import it.unicam.hackhub.application.team.TeamService;
 import it.unicam.hackhub.infrastructure.pagamento.ServizioPagamentoEsterno;
 import it.unicam.hackhub.infrastructure.pagamento.SistemaPagamentoAdapter;
@@ -76,5 +77,12 @@ public class ConfigurazioneApplicativa {
     public AccountService accountService(UtenteRepository utenteRepository,
                                          StaffRepository staffRepository) {
         return new AccountService(utenteRepository, staffRepository);
+    }
+
+    @Bean
+    public SupportoService supportoService(HackathonRepository hackathonRepository,
+                                           UtenteRepository utenteRepository,
+                                           TeamRepository teamRepository) {
+        return new SupportoService(hackathonRepository, utenteRepository, teamRepository);
     }
 }

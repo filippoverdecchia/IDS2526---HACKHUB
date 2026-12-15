@@ -3,6 +3,7 @@ package it.unicam.hackhub.domain.hackathon;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
 import it.unicam.hackhub.domain.staff.Mentore;
+import it.unicam.hackhub.domain.supporto.RichiestaSupporto;
 import it.unicam.hackhub.domain.team.Team;
 
 /**
@@ -61,10 +62,29 @@ public abstract class AbstractHackathonState implements HackathonState {
         throw operazioneNonPermessa("proclamare il vincitore");
     }
 
+    @Override
+    public void aggiungiRichiestaSupporto(RichiestaSupporto richiesta) {
+        throw operazioneNonPermessa("richiedere supporto");
+    }
+
     /** Consentita per default: solo EndedState la vieta. */
     @Override
     public void aggiungiMentore(Mentore mentore) {
         hackathon.associaMentore(mentore);
+    }
+
+    /**
+     * Controllo comune alle operazioni che riguardano un team: il team deve
+     * essere iscritto all'hackathon.
+     */
+    protected void verificaTeamIscritto(Team team) {
+        if (team == null) {
+            throw new IllegalArgumentException("Il team e' obbligatorio");
+        }
+        if (!hackathon.isTeamIscritto(team)) {
+            throw new IllegalArgumentException(
+                    "Il team " + team.getNome() + " non e' iscritto a questo hackathon");
+        }
     }
 
     /** Messaggio uniforme per tutte le operazioni vietate nella fase corrente. */
