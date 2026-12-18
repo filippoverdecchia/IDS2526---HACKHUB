@@ -1,5 +1,6 @@
 package it.unicam.hackhub.application.segnalazione;
 
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.domain.hackathon.Hackathon;
 import it.unicam.hackhub.domain.segnalazione.Segnalazione;
 import it.unicam.hackhub.domain.staff.Giudice;
@@ -87,7 +88,7 @@ class SegnalazioneServiceTest {
         assertAll(
                 () -> assertThrows(IllegalArgumentException.class,
                         () -> segnalazioneService.segnala(hackathon.getId(), mentore.getId(), team.getId(), " ")),
-                () -> assertThrows(IllegalArgumentException.class,
+                () -> assertThrows(OperazioneNonAutorizzataException.class,
                         () -> segnalazioneService.segnala(hackathon.getId(), UUID.randomUUID(), team.getId(), "Motivo")),
                 () -> assertThrows(IllegalArgumentException.class,
                         () -> segnalazioneService.segnala(hackathon.getId(), mentore.getId(), nonIscritto.getId(), "Motivo")));
@@ -97,7 +98,7 @@ class SegnalazioneServiceTest {
     @Test
     @DisplayName("solo l'organizzatore dell'hackathon vede le segnalazioni")
     void soloOrganizzatore() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(OperazioneNonAutorizzataException.class,
                 () -> segnalazioneService.trovaSegnalazioni(hackathon.getId(), mentore.getId()));
     }
 }

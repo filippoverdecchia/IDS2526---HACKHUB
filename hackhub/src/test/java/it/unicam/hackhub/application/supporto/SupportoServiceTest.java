@@ -1,5 +1,6 @@
 package it.unicam.hackhub.application.supporto;
 
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.application.port.PrenotazioneNonRiuscitaException;
 import it.unicam.hackhub.domain.hackathon.Hackathon;
 import it.unicam.hackhub.domain.staff.Giudice;
@@ -136,7 +137,7 @@ class SupportoServiceTest {
     @Test
     @DisplayName("un mentore non assegnato all'hackathon non vede le richieste")
     void mentoreNonAssegnato() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(OperazioneNonAutorizzataException.class,
                 () -> supportoService.trovaRichieste(hackathon.getId(), UUID.randomUUID()));
     }
 
@@ -177,7 +178,7 @@ class SupportoServiceTest {
     void propostaDaMentoreNonAssegnato() {
         RichiestaSupporto richiesta = richiestaInCorso();
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(OperazioneNonAutorizzataException.class,
                 () -> supportoService.proponiCall(hackathon.getId(), richiesta.getId(),
                         UUID.randomUUID(), LocalDateTime.now().plusDays(1)));
     }

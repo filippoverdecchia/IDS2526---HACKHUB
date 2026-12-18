@@ -1,5 +1,6 @@
 package it.unicam.hackhub.domain.hackathon;
 
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.domain.segnalazione.Segnalazione;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
@@ -35,7 +36,7 @@ public class EvaluationState extends AbstractHackathonState {
         }
         verificaTeamIscritto(team);
         if (!valutazione.getAutore().getId().equals(hackathon.getGiudice().getId())) {
-            throw new IllegalArgumentException(
+            throw new OperazioneNonAutorizzataException(
                     "Solo il giudice assegnato all'hackathon puo' valutare le sottomissioni");
         }
         hackathon.associaValutazione(team, valutazione);

@@ -1,5 +1,6 @@
 package it.unicam.hackhub.domain.hackathon;
 
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.domain.segnalazione.Segnalazione;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
@@ -113,11 +114,11 @@ public class Hackathon {
      * di questo hackathon. E' l'hackathon a conoscere il proprio
      * organizzatore, quindi e' lui a fare il controllo (Information Expert).
      *
-     * @throws IllegalArgumentException se non e' l'organizzatore dell'hackathon
+     * @throws OperazioneNonAutorizzataException se non e' l'organizzatore dell'hackathon
      */
     public void verificaOrganizzatore(UUID idOrganizzatore) {
         if (!organizzatore.getId().equals(idOrganizzatore)) {
-            throw new IllegalArgumentException(
+            throw new OperazioneNonAutorizzataException(
                     "Solo l'organizzatore dell'hackathon puo' eseguire questa operazione");
         }
     }
@@ -127,13 +128,13 @@ public class Hackathon {
      * e lo restituisce (Information Expert: e' l'hackathon a conoscere il
      * proprio staff).
      *
-     * @throws IllegalArgumentException se il mentore non e' assegnato all'hackathon
+     * @throws OperazioneNonAutorizzataException se il mentore non e' assegnato all'hackathon
      */
     public Mentore verificaMentore(UUID idMentore) {
         return mentori.stream()
                 .filter(m -> m.getId().equals(idMentore))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new OperazioneNonAutorizzataException(
                         "Il mentore non e' assegnato a questo hackathon"));
     }
 

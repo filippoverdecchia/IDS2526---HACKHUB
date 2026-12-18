@@ -1,5 +1,6 @@
 package it.unicam.hackhub.domain.hackathon;
 
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
 import it.unicam.hackhub.domain.staff.Giudice;
@@ -69,7 +70,7 @@ class HackathonTest {
         @Test
         @DisplayName("chi non e' l'organizzatore viene rifiutato")
         void altroAccount() {
-            assertThrows(IllegalArgumentException.class,
+            assertThrows(OperazioneNonAutorizzataException.class,
                     () -> hackathon.verificaOrganizzatore(UUID.randomUUID()));
         }
     }
@@ -106,7 +107,7 @@ class HackathonTest {
         @Test
         @DisplayName("chi non e' l'organizzatore non puo' aggiungere mentori")
         void nonOrganizzatore() {
-            assertThrows(IllegalArgumentException.class,
+            assertThrows(OperazioneNonAutorizzataException.class,
                     () -> hackathon.aggiungiMentore(UUID.randomUUID(), nuovoMentore));
         }
 
@@ -182,11 +183,21 @@ class HackathonTest {
         }
 
         @Test
+        @DisplayName("un giudice diverso da quello dell'hackathon non puo' valutare")
+        void giudiceNonAssegnato() {
+            portaInValutazioneConSottomissioni();
+            Giudice altroGiudice = new Giudice("piero@unicam.it", "password", "Piero Neri");
+
+            assertThrows(OperazioneNonAutorizzataException.class,
+                    () -> hackathon.valutaSottomissione(team, new Valutazione("Ok", 7, altroGiudice)));
+        }
+
+        @Test
         @DisplayName("solo l'organizzatore puo' proclamare il vincitore")
         void nonOrganizzatore() {
             portaInValutazioneConSottomissioni();
 
-            assertThrows(IllegalArgumentException.class,
+            assertThrows(OperazioneNonAutorizzataException.class,
                     () -> hackathon.verificaProclamazione(giudice.getId(), team));
         }
     }

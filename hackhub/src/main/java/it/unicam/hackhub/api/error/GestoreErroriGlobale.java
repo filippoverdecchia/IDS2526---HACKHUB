@@ -1,6 +1,7 @@
 package it.unicam.hackhub.api.error;
 
 import it.unicam.hackhub.application.port.PagamentoNonRiuscitoException;
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.application.port.PrenotazioneNonRiuscitaException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
  * Corrispondenza fra eccezioni e codici:
  *   IllegalArgumentException -> 400, i dati forniti non sono validi
  *   IllegalStateException    -> 409, l'operazione non e' ammessa nella fase corrente
+ *   OperazioneNonAutorizzataException -> 403, chi chiede non ha il permesso sulla risorsa
  *   PagamentoNonRiuscitoException -> 502, il sistema di pagamento esterno ha fallito
  *   PrenotazioneNonRiuscitaException -> 502, il Calendar esterno non ha prenotato la call
  *   errori di formato della richiesta (validazione, JSON, parametri) -> 400
@@ -43,6 +45,12 @@ public class GestoreErroriGlobale {
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>> operazioneNonAmmessa(IllegalStateException eccezione) {
         return risposta(HttpStatus.CONFLICT, eccezione.getMessage());
+    }
+
+    /** Chi chiede non ha il permesso di eseguire l'operazione. */
+    @ExceptionHandler(OperazioneNonAutorizzataException.class)
+    public ResponseEntity<Map<String, Object>> nonAutorizzata(OperazioneNonAutorizzataException eccezione) {
+        return risposta(HttpStatus.FORBIDDEN, eccezione.getMessage());
     }
 
     /** Il sistema di pagamento esterno non ha eseguito il pagamento. */

@@ -1,5 +1,6 @@
 package it.unicam.hackhub.application.sottomissione;
 
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.domain.hackathon.Hackathon;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.staff.Giudice;
@@ -89,7 +90,7 @@ class SottomissioneServiceTest {
     @Test
     @DisplayName("un membro dello staff non assegnato all'hackathon viene rifiutato")
     void membroNonAssegnato() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(OperazioneNonAutorizzataException.class,
                 () -> sottomissioneService.trovaPerHackathon(hackathon.getId(), mentoreNonAssegnato.getId()));
     }
 

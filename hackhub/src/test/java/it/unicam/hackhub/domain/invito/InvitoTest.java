@@ -1,5 +1,6 @@
 package it.unicam.hackhub.domain.invito;
 
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.domain.staff.Utente;
 import it.unicam.hackhub.domain.team.Team;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,7 +52,7 @@ class InvitoTest {
     void soloIlDestinatarioAccetta() {
         Utente estraneo = new Utente("paolo@studenti.unicam.it", "password", "Paolo Gialli");
 
-        assertThrows(IllegalArgumentException.class, () -> invito.accetta(estraneo));
+        assertThrows(OperazioneNonAutorizzataException.class, () -> invito.accetta(estraneo));
         assertTrue(invito.isPendente());
         assertFalse(team.contiene(estraneo));
     }

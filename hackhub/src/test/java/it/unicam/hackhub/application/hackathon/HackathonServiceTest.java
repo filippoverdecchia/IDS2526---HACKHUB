@@ -1,5 +1,6 @@
 package it.unicam.hackhub.application.hackathon;
 
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.application.port.PagamentoNonRiuscitoException;
 import it.unicam.hackhub.domain.hackathon.Hackathon;
 import it.unicam.hackhub.domain.hackathon.HackathonStateType;
@@ -148,7 +149,7 @@ class HackathonServiceTest {
     void avanzaFaseNonOrganizzatore() {
         Hackathon creato = hackathonService.crea(dati(List.of(mentore.getId())));
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(OperazioneNonAutorizzataException.class,
                 () -> hackathonService.avanzaFase(creato.getId(), giudice.getId()));
         assertEquals(HackathonStateType.IN_ISCRIZIONE, creato.tipoStato());
     }
@@ -187,7 +188,7 @@ class HackathonServiceTest {
         Team team = teamConSottomissioneValutata();
         Hackathon hackathon = hackathonService.trovaTutti().get(0);
 
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(OperazioneNonAutorizzataException.class,
                 () -> hackathonService.proclamaVincitore(
                         hackathon.getId(), giudice.getId(), team.getId()));
         assertTrue(pagamenti.isEmpty());

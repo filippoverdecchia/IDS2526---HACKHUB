@@ -1,5 +1,6 @@
 package it.unicam.hackhub.application.invito;
 
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.application.team.TeamService;
 import it.unicam.hackhub.domain.invito.Invito;
 import it.unicam.hackhub.domain.invito.StatoInvito;
@@ -67,7 +68,7 @@ class InvitoServiceTest {
         @Test
         @DisplayName("chi non e' nel team non puo' invitare")
         void mittenteNonMembro() {
-            assertThrows(IllegalArgumentException.class,
+            assertThrows(OperazioneNonAutorizzataException.class,
                     () -> invitoService.invita(team.getId(), paolo.getId(), "giulia@studenti.unicam.it"));
         }
 
@@ -154,7 +155,7 @@ class InvitoServiceTest {
         void soloIlDestinatarioAccetta() {
             Invito invito = invitoService.invita(team.getId(), luca.getId(), "giulia@studenti.unicam.it");
 
-            assertThrows(IllegalArgumentException.class,
+            assertThrows(OperazioneNonAutorizzataException.class,
                     () -> invitoService.accetta(invito.getId(), paolo.getId()));
             assertTrue(invito.isPendente());
             assertFalse(team.contiene(paolo));

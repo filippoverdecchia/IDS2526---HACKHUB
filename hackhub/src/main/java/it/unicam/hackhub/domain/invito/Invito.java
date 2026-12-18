@@ -1,5 +1,6 @@
 package it.unicam.hackhub.domain.invito;
 
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.domain.staff.Utente;
 import it.unicam.hackhub.domain.team.Team;
 
@@ -46,14 +47,14 @@ public class Invito {
      * @param utente l'utente che accetta
      * @return il team a cui l'utente e' stato aggiunto
      * @throws IllegalStateException    se l'invito non e' piu' pendente (409)
-     * @throws IllegalArgumentException se chi accetta non e' il destinatario (400)
+     * @throws OperazioneNonAutorizzataException se chi accetta non e' il destinatario (403)
      */
     public Team accetta(Utente utente) {
         if (!isPendente()) {
             throw new IllegalStateException("L'invito non e' piu' pendente");
         }
         if (utente == null || !utente.getId().equals(destinatario.getId())) {
-            throw new IllegalArgumentException("Solo il destinatario puo' accettare l'invito");
+            throw new OperazioneNonAutorizzataException("Solo il destinatario puo' accettare l'invito");
         }
         team.aggiungiMembro(utente);
         stato = StatoInvito.ACCETTATO;

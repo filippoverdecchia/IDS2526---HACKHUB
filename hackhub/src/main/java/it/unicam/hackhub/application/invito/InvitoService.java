@@ -3,6 +3,7 @@ package it.unicam.hackhub.application.invito;
 import it.unicam.hackhub.application.port.InvitoRepository;
 import it.unicam.hackhub.application.port.TeamRepository;
 import it.unicam.hackhub.application.port.UtenteRepository;
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.domain.invito.Invito;
 import it.unicam.hackhub.domain.staff.Utente;
 import it.unicam.hackhub.domain.team.Team;
@@ -42,9 +43,9 @@ public class InvitoService {
      * Un membro del team invita un altro utente, indicato per email.
      *
      * @throws IllegalArgumentException se team, mittente o destinatario non
-     *         esistono, se il mittente non fa parte del team, se il
-     *         destinatario appartiene gia' a un team o ha gia' un invito
-     *         pendente per questo team
+     *         esistono, se il destinatario appartiene gia' a un team o ha
+     *         gia' un invito pendente per questo team
+     * @throws OperazioneNonAutorizzataException se il mittente non fa parte del team
      */
     public Invito invita(UUID idTeam, UUID idMittente, String emailDestinatario) {
         Team team = teamRepository.trovaPerId(idTeam)
@@ -56,7 +57,7 @@ public class InvitoService {
                         "Utente non trovato: " + idMittente));
 
         if (!team.contiene(mittente)) {
-            throw new IllegalArgumentException(
+            throw new OperazioneNonAutorizzataException(
                     "Solo un membro del team puo' invitare altri utenti");
         }
 

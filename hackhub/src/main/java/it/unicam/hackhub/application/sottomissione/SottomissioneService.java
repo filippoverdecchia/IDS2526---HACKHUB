@@ -3,6 +3,7 @@ package it.unicam.hackhub.application.sottomissione;
 import it.unicam.hackhub.application.port.HackathonRepository;
 import it.unicam.hackhub.application.port.StaffRepository;
 import it.unicam.hackhub.application.port.TeamRepository;
+import it.unicam.hackhub.domain.OperazioneNonAutorizzataException;
 import it.unicam.hackhub.domain.hackathon.Hackathon;
 import it.unicam.hackhub.domain.sottomissione.Sottomissione;
 import it.unicam.hackhub.domain.sottomissione.Valutazione;
@@ -88,7 +89,7 @@ public class SottomissioneService {
                         "Membro dello staff non trovato: " + idMembroStaff));
 
         if (!hackathon.isAssegnato(membro)) {
-            throw new IllegalArgumentException(
+            throw new OperazioneNonAutorizzataException(
                     "Il membro dello staff non e' assegnato a questo hackathon");
         }
         return hackathon.getSottomissioni();
