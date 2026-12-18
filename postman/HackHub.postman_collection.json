@@ -4,7 +4,7 @@
     "name": "HackHub",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "45450367",
-    "description": "Prima di iniziare copia nelle variabili della collection gli identificativi stampati in console all'avvio (idOrganizzatore, idGiudice, idMentore, idMentore2, idUtente1, idUtente2). idHackathon, idTeam e idInvito si impostano da soli.\n\nOrdine per provare tutto il ciclo di vita: 1, 2, 7, 8, 3, 4 (409), 5, 4 (201), 14, 5, 6, 13, 15, 12, 9. Registrati e Accedi (10, 11) sono indipendenti."
+    "description": "Prima di iniziare copia nelle variabili della collection gli identificativi stampati in console all'avvio (idOrganizzatore, idGiudice, idMentore, idMentore2, idUtente1, idUtente2). idHackathon, idTeam e idInvito si impostano da soli.\n\nOrdine per provare tutto il ciclo di vita: 1, 2, 7, 8, 3, 4 (409), 5, 4 (201), 16, 17, 18, 19, 14, 5, 6, 13, 20, 15, 12, 9. Registrati e Accedi (10, 11) sono indipendenti."
   },
   "item": [
     {
@@ -482,6 +482,175 @@
         "description": "Solo IN_VALUTAZIONE con tutte le sottomissioni valutate. Eroga il premio tramite il sistema di pagamento e porta l'hackathon in CONCLUSO."
       },
       "response": []
+    },
+    {
+      "name": "16 - Richiedi supporto",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/richieste-supporto",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "hackathons",
+            "{{idHackathon}}",
+            "richieste-supporto"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idUtente\": \"{{idUtente1}}\",\n  \"descrizione\": \"Non riusciamo a collegare il database\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Solo con l'hackathon IN_CORSO e il team dell'utente iscritto. Salva in automatico idRichiesta."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201 || pm.response.code === 200) {",
+              "    pm.collectionVariables.set(\"idRichiesta\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Visualizza richieste di supporto",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/richieste-supporto?idMentore={{idMentore}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "hackathons",
+            "{{idHackathon}}",
+            "richieste-supporto"
+          ],
+          "query": [
+            {
+              "key": "idMentore",
+              "value": "{{idMentore}}"
+            }
+          ]
+        },
+        "description": "Solo i mentori assegnati all'hackathon; con idGiudice risponde 400."
+      },
+      "response": []
+    },
+    {
+      "name": "18 - Proponi una call",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/richieste-supporto/{{idRichiesta}}/call",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "hackathons",
+            "{{idHackathon}}",
+            "richieste-supporto",
+            "{{idRichiesta}}",
+            "call"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idMentore\": \"{{idMentore}}\",\n  \"dataOra\": \"2027-06-11T15:00:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Il Calendar prenota lo slot e restituisce il link; la richiesta passa a CALL_PROPOSTA. Ripetuta risponde 400; data passata 400; hackathon non in corso 409."
+      },
+      "response": []
+    },
+    {
+      "name": "19 - Segnala violazione regolamento",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/segnalazioni",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "hackathons",
+            "{{idHackathon}}",
+            "segnalazioni"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idMentore\": \"{{idMentore}}\",\n  \"idTeam\": \"{{idTeam}}\",\n  \"motivazione\": \"Parte del codice e' stata copiata da un progetto esistente\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Solo IN_CORSO o IN_VALUTAZIONE, mentore assegnato e team iscritto."
+      },
+      "response": []
+    },
+    {
+      "name": "20 - Visualizza segnalazioni",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/hackathons/{{idHackathon}}/segnalazioni?idOrganizzatore={{idOrganizzatore}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "hackathons",
+            "{{idHackathon}}",
+            "segnalazioni"
+          ],
+          "query": [
+            {
+              "key": "idOrganizzatore",
+              "value": "{{idOrganizzatore}}"
+            }
+          ]
+        },
+        "description": "Solo l'organizzatore dell'hackathon; con un altro id risponde 400."
+      },
+      "response": []
     }
   ],
   "variable": [
@@ -529,6 +698,11 @@
       "key": "idInvito",
       "value": "",
       "description": "Impostato in automatico da '7 - Invita utente nel team'"
+    },
+    {
+      "key": "idRichiesta",
+      "value": "",
+      "description": "Impostato in automatico da '16 - Richiedi supporto'"
     }
   ]
 }
