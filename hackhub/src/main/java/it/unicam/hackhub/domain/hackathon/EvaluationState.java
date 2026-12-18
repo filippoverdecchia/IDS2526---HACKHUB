@@ -30,13 +30,10 @@ public class EvaluationState extends AbstractHackathonState {
      */
     @Override
     public void valutaSottomissione(Team team, Valutazione valutazione) {
-        if (team == null || valutazione == null) {
-            throw new IllegalArgumentException("Team e valutazione sono obbligatori");
+        if (valutazione == null) {
+            throw new IllegalArgumentException("La valutazione e' obbligatoria");
         }
-        if (!hackathon.isTeamIscritto(team)) {
-            throw new IllegalArgumentException(
-                    "Il team " + team.getNome() + " non e' iscritto a questo hackathon");
-        }
+        verificaTeamIscritto(team);
         if (!valutazione.getAutore().getId().equals(hackathon.getGiudice().getId())) {
             throw new IllegalArgumentException(
                     "Solo il giudice assegnato all'hackathon puo' valutare le sottomissioni");
@@ -50,13 +47,7 @@ public class EvaluationState extends AbstractHackathonState {
      */
     @Override
     public void verificaProclamazione(Team team) {
-        if (team == null) {
-            throw new IllegalArgumentException("Il team vincitore e' obbligatorio");
-        }
-        if (!hackathon.isTeamIscritto(team)) {
-            throw new IllegalArgumentException(
-                    "Il team " + team.getNome() + " non e' iscritto a questo hackathon");
-        }
+        verificaTeamIscritto(team);
         if (hackathon.sottomissioneDi(team).isEmpty()) {
             throw new IllegalArgumentException(
                     "Il team " + team.getNome() + " non ha inviato alcuna sottomissione");

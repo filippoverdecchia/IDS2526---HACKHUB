@@ -27,13 +27,10 @@ public class ProgressState extends AbstractHackathonState {
      */
     @Override
     public void aggiungiSottomissione(Team team, Sottomissione sottomissione) {
-        if (team == null || sottomissione == null) {
-            throw new IllegalArgumentException("Team e sottomissione sono obbligatori");
+        if (sottomissione == null) {
+            throw new IllegalArgumentException("La sottomissione e' obbligatoria");
         }
-        if (!hackathon.isTeamIscritto(team)) {
-            throw new IllegalArgumentException(
-                    "Il team " + team.getNome() + " non e' iscritto a questo hackathon");
-        }
+        verificaTeamIscritto(team);
         hackathon.sottomissioneDi(team).ifPresentOrElse(
                 esistente -> esistente.aggiorna(sottomissione.getTitolo(), sottomissione.getContenuto()),
                 () -> hackathon.associaSottomissione(team, sottomissione));

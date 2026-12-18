@@ -98,7 +98,8 @@ public abstract class AbstractHackathonState implements HackathonState {
 
     /**
      * Controllo comune alle operazioni che riguardano un team: il team deve
-     * essere iscritto all'hackathon.
+     * essere iscritto all'hackathon. Scritto una sola volta e usato da tutti
+     * gli stati che lavorano sui team iscritti.
      */
     protected void verificaTeamIscritto(Team team) {
         if (team == null) {
