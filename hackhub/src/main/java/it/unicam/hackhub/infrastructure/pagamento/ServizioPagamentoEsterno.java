@@ -1,5 +1,8 @@
 package it.unicam.hackhub.infrastructure.pagamento;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -15,6 +18,8 @@ import java.util.UUID;
  */
 public class ServizioPagamentoEsterno {
 
+    private static final Logger LOG = LoggerFactory.getLogger(ServizioPagamentoEsterno.class);
+
     /**
      * Esegue un bonifico verso il beneficiario indicato.
      *
@@ -24,7 +29,7 @@ public class ServizioPagamentoEsterno {
         if (idBeneficiario == null || importo == null || importo.signum() <= 0) {
             return false;
         }
-        System.out.println("[Pagamento simulato] " + importo + " euro a " + idBeneficiario);
+        LOG.info("Pagamento simulato: {} euro a {}", importo, idBeneficiario);
         return true;
     }
 }

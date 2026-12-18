@@ -1,5 +1,8 @@
 package it.unicam.hackhub.infrastructure.calendar;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -15,6 +18,8 @@ import java.util.UUID;
  */
 public class ServizioCalendarEsterno {
 
+    private static final Logger LOG = LoggerFactory.getLogger(ServizioCalendarEsterno.class);
+
     /**
      * Prenota uno slot sul calendario dell'organizzatore dell'evento.
      *
@@ -27,7 +32,7 @@ public class ServizioCalendarEsterno {
             return null;
         }
         String codice = UUID.randomUUID().toString().substring(0, 8);
-        System.out.println("[Calendar simulato] " + titolo + " il " + inizio + " (" + codice + ")");
+        LOG.info("Calendar simulato: {} il {} (prenotazione {})", titolo, inizio, codice);
         return codice;
     }
 }
