@@ -447,7 +447,7 @@
             }
           ]
         },
-        "description": "Le vede solo lo staff assegnato all'hackathon (organizzatore, giudice, mentori). Con idMentore2 prima di 13 risponde 400."
+        "description": "Le vede solo lo staff assegnato all'hackathon (organizzatore, giudice, mentori). Con idMentore2 prima di 13 risponde 403."
       },
       "response": []
     },
@@ -553,7 +553,7 @@
             }
           ]
         },
-        "description": "Solo i mentori assegnati all'hackathon; con idGiudice risponde 400."
+        "description": "Solo i mentori assegnati all'hackathon; con idGiudice risponde 403."
       },
       "response": []
     },
@@ -648,7 +648,7 @@
             }
           ]
         },
-        "description": "Solo l'organizzatore dell'hackathon; con un altro id risponde 400."
+        "description": "Solo l'organizzatore dell'hackathon; con un altro id risponde 403."
       },
       "response": []
     }
